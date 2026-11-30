@@ -5,7 +5,7 @@
 
 [ドキュメント](README.ja.md) · [ビルド/リリース手順](RELEASING.ja.md)
 
-公開済みの [Preview 10](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10) と、[実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)の8項目で確認してください。アプリケーションのコミットは `6508296ff967bbb5505dc51936fe0c85d144a8c7` です。以下のビルド手順は、新しい候補版を作る際に使用します。結果は Preview 10 の検証と分けて記録してください。
+公開済みの [Preview 11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11) と、[実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)の8項目で確認してください。アプリケーションのコミットは `39a44fb5a4ad31032c742e71ec81e8f19466cb66` です。以下のビルド手順は、新しい候補版を作る際に使用します。結果は Preview 11 の検証と分けて記録してください。
 
 <a id="obtain-the-exact-build"></a>
 ## 正確なビルドの取得
@@ -16,7 +16,7 @@
 4. `build-manifest.json` から、実行ID、コミットSHA、バージョンを記録します。
 5. 各コンピュータで、`public` ディレクトリから一致するパッケージをインストールします。
 
-GitHub Actions の成果物は、取得時に GitHub へのサインインが必要で、30日後に期限切れになります。テスト中はローカルにも保存してください。公開状態は別に記録します。現在の Preview 10 は、GitHub Release からサインインなしで取得できます。
+GitHub Actions の成果物は、取得時に GitHub へのサインインが必要で、30日後に期限切れになります。テスト中はローカルにも保存してください。公開状態は別に記録します。現在の Preview 11 は、GitHub Release からサインインなしで取得できます。
 
 通常のスクリプトは公開済みの Release URL からダウンロードします。今後の候補版では、公開前にネイティブインストーラーと、[実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)のローカル成果物を使うスクリプトの両方を確認してください。
 

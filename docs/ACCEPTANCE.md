@@ -4,7 +4,7 @@
 
 [Documentation](README.md) · [Build/release procedure](RELEASING.md)
 
-Use the published [Preview 10 release](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10) and the eight gates in the [1.2.0 device checklist](RELEASE_CHECKLIST_1_2_0.md). Record the application commit `6508296ff967bbb5505dc51936fe0c85d144a8c7`. The build steps below apply when preparing a new candidate; keep its results separate from Preview 10.
+Use the published [Preview 11 release](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11) and the eight gates in the [1.2.0 device checklist](RELEASE_CHECKLIST_1_2_0.md). Record the application commit `39a44fb5a4ad31032c742e71ec81e8f19466cb66`. The build steps below apply when preparing a new candidate; keep its results separate from Preview 11.
 
 ## Obtain the exact build
 
@@ -14,7 +14,7 @@ Use the published [Preview 10 release](https://github.com/noguhiro2002/FlintEye/
 4. Record its run ID, commit SHA and version from `build-manifest.json`.
 5. On each computer, install the matching package from its `public` directory.
 
-GitHub Actions artifacts require GitHub sign-in and expire after 30 days. Keep a local copy while testing. Publication status is recorded separately; the current Preview 10 files are available without sign-in from its GitHub Release.
+GitHub Actions artifacts require GitHub sign-in and expire after 30 days. Keep a local copy while testing. Publication status is recorded separately; the current Preview 11 files are available without sign-in from its GitHub Release.
 
 Default script mode downloads published Release URLs. For a future candidate, test both the native installer and the local-artifact script mode in the [device checklist](RELEASE_CHECKLIST_1_2_0.md) before publishing it.
 

@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "commit": "6508296ff967bbb5505dc51936fe0c85d144a8c7",
+  "commit": "39a44fb5a4ad31032c742e71ec81e8f19466cb66",
   "cases": {
     "windows-owner-startup": {
       "status": "pending",
@@ -24,7 +24,7 @@
     },
     "physical-cameras-and-long-run": {
       "status": "pending",
-      "evidence": "A Linux x86_64 test of an earlier Preview 10 candidate verified two physical USB cameras and one IP camera, including recording, decoding, and normal quit. Long-run testing and the remaining device checks are pending."
+      "evidence": "On Ubuntu 26.04.1 x86_64, a user install upgraded from public Preview 10 to the Linux amd64 DEB from the selected GitHub build. Two physical cameras played in Chromium after restart, automatic recovery and explicit reapplication. Both original recordings retained their download hashes. See docs/testing/PREVIEW_11_USB.ja.md. Long-run and additional platforms remain pending."
     },
     "linux-native-and-docker": {
       "status": "pending",
@@ -36,7 +36,7 @@
     },
     "all-native-architectures": {
       "status": "passed",
-      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603 built all eight installers and both container architectures from 6508296ff967bbb5505dc51936fe0c85d144a8c7. 28 of 36 lifecycle cases passed all seven stages. 8 macOS cases require first-launch approval before the installed app can be exercised. The release bundle records the tested routes in QA-RESULTS.json."
+      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916 built all eight installers and both container architectures from 39a44fb5a4ad31032c742e71ec81e8f19466cb66. 28 of 36 lifecycle cases passed all stages. 8 macOS cases require first-launch approval."
     }
   }
 }

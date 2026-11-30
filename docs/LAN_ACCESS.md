@@ -2,7 +2,7 @@
 
 [日本語](LAN_ACCESS.ja.md) · [Installation](INSTALL.md) · [Monitoring](MONITORING.md)
 
-**UNDER DEVELOPMENT.** Built-in LAN HTTPS is included in [Preview 10](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10). Save the connection settings, restart FlintEye and trust its CA on each viewing device. Physical LAN and mobile acceptance is pending.
+**UNDER DEVELOPMENT.** Built-in LAN HTTPS is included in [Preview 11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11). Save the connection settings, restart FlintEye and trust its CA on each viewing device. Physical LAN and mobile acceptance is pending.
 
 ## Enable access
 

@@ -202,7 +202,7 @@ Test Pi performance with real cameras; do not promise a uniform camera count.
 
 ## Validation and development status
 
-**UNDER DEVELOPMENT.** [Preview 10 installers](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10) and [versioned GHCR images](DOCKER.md) are public. The [device checklist](RELEASE_CHECKLIST_1_2_0.md) records the tested commit, build and public-installation results, and the pending physical-device checks.
+**UNDER DEVELOPMENT.** [Preview 11 installers](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11) and [versioned GHCR images](DOCKER.md) are public. The [device checklist](RELEASE_CHECKLIST_1_2_0.md) records the tested commit, build and public-installation results, and the pending physical-device checks.
 
 Automated checks cover setup/authentication, storage retention, playback boundaries, worker loading, media process cleanup, installer/release integrity and preview-version comparison. The frontend is compiled from the shared source for every platform. Native build jobs test installed packages with synthetic media; they cannot certify real camera behavior or every minimum OS.
 

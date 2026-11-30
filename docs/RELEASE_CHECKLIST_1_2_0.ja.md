@@ -4,6 +4,8 @@
 
 **1.2.0 の安定版公開には、以下の実機確認8項目と、同じコミットの全 OS・両 CPU 向け自動検証が必要です。** いずれかが未実施または不合格の場合は安定版への昇格をブロックします。開発中のパブリックプレビュー版では、実機確認が未完了であることを開示した上で合格済みのビルドをテスト用に配布できますが、その場合でも Latest タグを付けてはなりません。
 
+Preview 11 の配布ビルドでは8本のインストーラーと2種類のコンテナを作成しました。インストール検証は 36 件中 28 件で全段階に合格しました。macOS の 8 件は初回起動の手動許可が必要です。[ビルド結果](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916)・[Linux の USB カメラ2台による検証](testing/PREVIEW_11_USB.ja.md)
+
 Preview 10 では8本のインストーラーと2種類のコンテナを作成し、36 件中 28 件がインストールから再インストールまでの7段階に合格しました。 macOS の 8 件は、初回起動の承認後にインストールしたアプリの動作を確認します。 修正前の Preview 10 候補では、Linux のユーザーインストールで実機の USB カメラ2台と IP カメラ1台の録画と保存ファイルを確認しました。[Preview 10 のビルド結果](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603)
 
 プレビュー9では、36件中28件がインストールから再インストールまでの7段階に合格しました。Multiviewの自動・手動配置を録画から確認し、再インストール後にもイベント録画を再生でき、APIキーの状態が保持されることを確認しました。macOSの8件はインストール・整合性確認・削除に合格しました。初回起動の承認後の動作と実機のカメラ動作は未確認です。[Preview 9のビルド結果](https://github.com/noguhiro2002/FlintEye/actions/runs/45229712775)
@@ -22,9 +24,9 @@ Preview 10 の公開経路は、14件中12件がインストールから再イ�
 
 | 項目 | 必要な値または記録 |
 | --- | --- |
-| リリース / アプリケーション | `v1.2.0-preview.10` / `1.2.0` |
-| テスト対象のコミット | `6508296ff967bbb5505dc51936fe0c85d144a8c7` |
-| ビルド | [Build release 45609459603](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603) · [release-bundle](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603/artifacts/15023948700) |
+| リリース / アプリケーション | `v1.2.0-preview.11` / `1.2.0` |
+| テスト対象のコミット | `39a44fb5a4ad31032c742e71ec81e8f19466cb66` |
+| ビルド | [Build release 46340380916](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [release-bundle](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15345563037) |
 | パッケージの同一性 | パッケージファイル名と一致する`SHA256SUMS`値を記録し、`build-manifest.json`とアプリのInformation画面の情報が一致していることを確認する |
 | 環境 | 日付、テスター、デバイス、OS/ビルド、CPU、ブラウザ/バージョン、インストール方法、インストール/データパス、実際のAPIアドレス/ポート、カメラモデル/解像度/fps |
 | 結果 | 各操作について、期待される動作、観察された動作、合格／不合格／未実施、および証拠リファレンスを記録する |
@@ -35,16 +37,16 @@ Preview 10 の公開経路は、14件中12件がインストールから再イ�
 
 単体インストーラーとワンコマンド版は、同じ成果物で試してください。コンテナは対応する `containers/container-amd64.tar.gz` または `containers/container-arm64.tar.gz` を読み込み、開発ガイドに記載したローカルイメージタグを使います。[コンテナを公開前に検証する手順](DEVELOPMENT_1_2_0.ja.md)
 
-## Windows と M1 Mac で Preview 10 を試す
+## Windows と M1 Mac で Preview 11 を試す
 
-公開リリースからインストーラーを取得し、SHA-256を照合します。起動後は **Information → System** で版が `1.2.0-preview.10`、コミットがビルドと一致することを確認します。[Windows x64用EXE](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/FlintEye-1.2.0-windows-amd64-setup.exe) · [Apple Silicon用DMG](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/FlintEye-1.2.0-macos-arm64.dmg) · [SHA256SUMS](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/SHA256SUMS)
+公開リリースからインストーラーを取得し、SHA-256を照合します。起動後は **Information → System** で版が `1.2.0-preview.11`、コミットがビルドと一致することを確認します。[Windows x64用EXE](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/FlintEye-1.2.0-windows-amd64-setup.exe) · [Apple Silicon用DMG](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/FlintEye-1.2.0-macos-arm64.dmg) · [SHA256SUMS](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/SHA256SUMS)
 
-OS別の成果物にもインストーラー、スクリプト、`SHA256SUMS` が入っています。展開先で、Windowsは `.\install.ps1 -PackageDirectory .`、Macは `bash ./install.sh --package-directory .` を実行できます。[Windows x64の成果物](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603/artifacts/15022595541) · [M1 Macの成果物](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603/artifacts/15021871670)
+OS別の成果物にもインストーラー、スクリプト、`SHA256SUMS` が入っています。展開先で、Windowsは `.\install.ps1 -PackageDirectory .`、Macは `bash ./install.sh --package-directory .` を実行できます。[Windows x64の成果物](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15343781358) · [M1 Macの成果物](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15342602506)
 
 `public` が入っているディレクトリで、付属のインストールスクリプトも確認します。
 
-- Windows PowerShell · `.\public\install.ps1 -Version 1.2.0-preview.10 -PackageDirectory .\public`
-- macOS Terminal · `bash public/install.sh --version 1.2.0-preview.10 --package-directory public`
+- Windows PowerShell · `.\public\install.ps1 -Version 1.2.0-preview.11 -PackageDirectory .\public`
+- macOS Terminal · `bash public/install.sh --version 1.2.0-preview.11 --package-directory public`
 
 - [ ] 新規プロファイルで起動し、ブラウザで管理者パスワードを設定できる。途中で閉じても、**Open FlintEye** やアプリの再起動から再開できる。既存のプロファイルでは同じアカウントでサインインできる。Docker・systemdでは、トークンの取得場所が画面に表示される。
 - [ ] LAN・VPN上の別端末から、表示されたHTTPSアドレスを開く。CAを信頼した後に証明書の警告が消える。再起動待ちと、範囲外で拒否された接続元IPが確認できる。専用のテスト環境でポート競合時の `10048` の案内も確認する。
@@ -148,9 +150,9 @@ OS別の成果物にもインストーラー、スクリプト、`SHA256SUMS` �
 - [ ] GitHubリリースのダウンロード、ソース/ライセンス、ガイド、Compose、およびチェックサムにアクセスできること。正確なGHCRバージョンがamd64/arm64でプルされ、記録されたイメージの同一性と一致すること。文書化された更新/ロールバック経路を繰り返す。
 - [ ] プレビュー状態が明示されており、stable/latestの昇格が発生しておらず、古いバージョンのアセット/タグが変更されていないこと。
 
-## Preview 10 の追加チェック
+## Preview 11 の追加チェック
 
-上記の Preview 10 のコミットとパッケージのチェックサムを使ってください。実機の結果は、自動ビルドやインストールの検証結果と分けて記録します。
+上記の Preview 11 のコミットとパッケージのチェックサムを使ってください。実機の結果は、自動ビルドやインストールの検証結果と分けて記録します。
 
 - [ ] ワンコマンド、バイナリ、Docker Compose、systemdで新規導入する。別端末で証明書を信頼し、表示されたHTTPSの接続先で初回設定を完了する。LAN候補がない場合やファイアウォールの承認を拒否した場合は、ローカルで設定できることを確認する。
 - [ ] 別端末のRTSPS対応プレーヤーで、証明書を検証し、閲覧用資格情報で対象カメラを再生する。誤ったパスワード、許可範囲外の端末、外部からの配信登録が拒否されることを確認する。無効化して再起動し、待受が閉じることを確認する。

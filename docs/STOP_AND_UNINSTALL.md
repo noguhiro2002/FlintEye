@@ -131,7 +131,7 @@ Run the matching command from the original deployment directory or checkout root
 
 Wait for the command to finish so recordings can finalize. It removes the containers and their owned processes, including FastAPI, FFmpeg and MediaMTX. Named volumes and bind-mounted recordings remain. Do not add `--volumes` / `-v` for a normal uninstall.
 
-The downloaded image stays cached after `down`. To reclaim that space, optionally remove only the FlintEye image you used, for example `docker image rm ghcr.io/noguhiro2002/flinteye:1.2.0-preview.10`, or `docker image rm flinteye:development` for the development image. Adjust the version to your installed tag; do not force removal if another container uses it. Docker itself and images/layers used by other applications stay installed. Keep the Compose files and `.env` for a later reinstall; remove them only if you no longer need the deployment definition.
+The downloaded image stays cached after `down`. To reclaim that space, optionally remove only the FlintEye image you used, for example `docker image rm ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11`, or `docker image rm flinteye:development` for the development image. Adjust the version to your installed tag; do not force removal if another container uses it. Docker itself and images/layers used by other applications stay installed. Keep the Compose files and `.env` for a later reinstall; remove them only if you no longer need the deployment definition.
 
 ## systemd
 

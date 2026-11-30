@@ -3,7 +3,7 @@
 
 [English](KNOWN_ISSUES.md) · [Documentation](README.ja.md)
 
-現在の公開版は [Preview 10](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10) です。2026-11-15 のブラウザーレビューで見つかった下表の26グループは、このプレビューに修正を含めています。検証結果と残る確認項目は[現在の実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)で確認できます。
+現在の公開版は [Preview 11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11) です。2026-11-15 のブラウザーレビューで見つかった下表の26グループは、このプレビューに修正を含めています。検証結果と残る確認項目は[現在の実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)で確認できます。
 
 <a id="changes-from-the-review"></a>
 ## レビューからの変更点
