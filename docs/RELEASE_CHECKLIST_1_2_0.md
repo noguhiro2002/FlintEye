@@ -6,6 +6,8 @@
 
 Preview 11 built eight installers and both container architectures. 28 of 36 installation lifecycle cases passed every stage. 8 macOS cases await first-launch approval. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [Two-camera Linux user-install results](testing/PREVIEW_11_USB.ja.md)
 
+On Preview 11, 12 of 14 public installation cases passed all seven stages. Both Windows architectures, user and system installs of DEB and RPM on both Linux architectures, and both GHCR images passed. The 2 macOS cases passed installation, integrity checks and removal. First launch requires manual approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/46352324174)
+
 Preview 10 built eight installers and both container architectures. 28 of 36 lifecycle cases passed all seven stages. 8 macOS cases require first-launch approval before the installed app can be exercised. A Linux user-install test of an earlier Preview 10 candidate recorded and decoded footage from two USB cameras and one IP camera. [Preview 10 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603)
 
 For preview.9, 28 of 36 lifecycle cases passed all seven stages. Tests decoded both recorded Multiview layouts and verified playback and API key metadata after reinstalling. 8 macOS package cases passed installation, integrity and removal and await first-launch approval. Physical-device acceptance is pending. [Preview 9 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45229712775)

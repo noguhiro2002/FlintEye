@@ -5,6 +5,8 @@
 
 Preview 11 の配布ビルドでは8本のインストーラーと2種類のコンテナを作成しました。インストール検証は 36 件中 28 件で全段階に合格しました。macOS の 8 件は初回起動の手動許可が必要です。[ビルド結果](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916)・[Linux の USB カメラ2台による検証](testing/PREVIEW_11_USB.ja.md)
 
+Preview 11 の公開配布物では、14件中12件がインストールから再インストールまでの7段階に合格しました。Windows の両アーキテクチャ、Linux 両アーキテクチャの DEB・RPM（ユーザー／システム導入）、両アーキテクチャの GHCR イメージを確認しました。macOS の2件はインストール・整合性確認・削除に合格し、初回起動は手動承認が必要です。[公開経路の検証結果](https://github.com/noguhiro2002/FlintEye/actions/runs/46352324174)
+
 GitHub Actions で **インストール → API と画面操作 → 終了 → 削除 → データを保持した再インストール** を検証します。Preview 10 の対象は `6508296ff967bbb5505dc51936fe0c85d144a8c7` です。**ビルド時の36件中28件**が全7段階に合格しました。macOS の8件はインストール・整合性確認・削除に合格し、導入後の API・画面操作、終了、再インストールは初回起動の承認待ちです。[Preview 10 のビルド結果](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603)
 
 **公開経路の14件中12件**が全7段階に合格しました。Windows の両スクリプト、Linux の DEB・RPM のシステム／ユーザー導入、GHCR の両アーキテクチャを含みます。macOS の2件は初回起動の承認待ちです。別端末やカメラを使う実機確認は未完了です。[Preview 10 の公開経路の結果](https://github.com/noguhiro2002/FlintEye/actions/runs/45624057667)

@@ -16,3 +16,5 @@
 カメラは同一ホストの Chromium で視聴した。別端末からの LAN/VPN 接続、USB の物理的な抜き差し、24 時間の連続運転は今回の試験範囲外。その他の OS・配布経路の検証状況は[リリースチェックリスト](../RELEASE_CHECKLIST_1_2_0.ja.md)を参照。
 
 ローカルで作成した DEB と、[公開用ビルド](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) の Linux amd64 DEB の両方で、Preview 10 のユーザーインストールを上書き更新して再検証した。公開用 DEB の SHA-256 は `c9c766f7b1784ccf2ae319703ee98ac8094b5dfadead520bf5b29a1d7c187d51`。新規設定、更新・再起動、2種類の旧設定からの自動復旧と再適用の6条件がすべて合格した。旧版で作成した2件の録画はダウンロード時の SHA-256 が更新前と一致した。
+
+公開後、[リリースページ](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11)から匿名で取得した Linux amd64 DEB の SHA-256 が実機検証に使った DEB と一致した。この DEB を空のユーザーディレクトリに新規導入した場合も、初回起動と再起動の両方で、Chromium 上の2台のライブ映像の再生時刻が進むことを確認した。
