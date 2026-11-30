@@ -4,6 +4,8 @@
 
 Preview 11 built eight installers and both container architectures. 28 of 36 installation lifecycle cases passed every stage. 8 macOS cases await first-launch approval. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [Two-camera Linux user-install results](testing/PREVIEW_11_USB.ja.md)
 
+On Preview 11, 12 of 14 public installation cases passed all seven stages. Both Windows architectures, user and system installs of DEB and RPM on both Linux architectures, and both GHCR images passed. The 2 macOS cases passed installation, integrity checks and removal. First launch requires manual approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/46352324174)
+
 GitHub Actions checks **install → API and browser operation → Quit → uninstall → reinstall with retained data**. Preview 10 uses commit `6508296ff967bbb5505dc51936fe0c85d144a8c7`. **28 of 36 build-time cases** passed all seven stages. The eight macOS installer cases passed installation, integrity and removal and require first-launch approval before API/GUI, Quit and retained-data reinstall can be exercised. [Preview 10 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603)
 
 **12 of 14 public-installation cases** passed all seven stages, including both Windows scripts, Linux DEB/RPM in system and user modes, and both GHCR architectures. The two macOS script cases require first-launch approval. Physical-device acceptance is pending. [Preview 10 public-installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45624057667)
