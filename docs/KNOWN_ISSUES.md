@@ -2,7 +2,7 @@
 
 [日本語](KNOWN_ISSUES.ja.md) · [Documentation](README.md)
 
-The current public build is [Preview 10](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10). The 2026-11-15 browser review identified the 26 groups below; their fixes are included in this preview. Use the [current device checklist](RELEASE_CHECKLIST_1_2_0.md) for validation results and remaining checks.
+The current public build is [Preview 11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11). The 2026-11-15 browser review identified the 26 groups below; their fixes are included in this preview. Use the [current device checklist](RELEASE_CHECKLIST_1_2_0.md) for validation results and remaining checks.
 
 ## Changes from the review
 

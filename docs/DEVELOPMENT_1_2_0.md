@@ -2,15 +2,15 @@
 
 [日本語](DEVELOPMENT_1_2_0.ja.md) · [Acceptance](ACCEPTANCE.md) · [Required device checklist](RELEASE_CHECKLIST_1_2_0.md) · [LAN access](LAN_ACCESS.md)
 
-**UNDER DEVELOPMENT. [Preview 10 is public](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10).** Its application commit is `6508296ff967bbb5505dc51936fe0c85d144a8c7`. Use the [device checklist](RELEASE_CHECKLIST_1_2_0.md) for current results and remaining acceptance. The original Windows startup/removal symptoms still require retesting on the affected computer.
+**UNDER DEVELOPMENT. [Preview 11 is public](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11).** Its application commit is `39a44fb5a4ad31032c742e71ec81e8f19466cb66`. Use the [device checklist](RELEASE_CHECKLIST_1_2_0.md) for current results and remaining acceptance. The original Windows startup/removal symptoms still require retesting on the affected computer.
 
 ## Original development baseline
 
-Development began from main `8e13378`, following application build `25718ed3f06833a1f291992753b4f0538d7dc939` and tag `v1.1.3-preview.1`. The findings came from the owner’s QA rev11 dated 2026-11-15 and the macOS installer follow-up. The following fixes began in Preview 3 and remain in Preview 10.
+Development began from main `8e13378`, following application build `25718ed3f06833a1f291992753b4f0538d7dc939` and tag `v1.1.3-preview.1`. The findings came from the owner’s QA rev11 dated 2026-11-15 and the macOS installer follow-up. The following fixes began in Preview 3 and remain in Preview 11.
 
 ## macOS installation follow-up included since Preview 3
 
-- The public one-command URLs install 1.2.0-preview.10. README also links the matching Actions packages for artifact-based testing. Each OS artifact includes its own version-pinned scripts, `validation-build.json` and `SHA256SUMS`, so testing no longer requires the multi-GB complete release bundle.
+- The public one-command URLs install 1.2.0-preview.11. README also links the matching Actions packages for artifact-based testing. Each OS artifact includes its own version-pinned scripts, `validation-build.json` and `SHA256SUMS`, so testing no longer requires the multi-GB complete release bundle.
 - macOS camera discovery excludes `Capture screen` before querying modes. Worker startup resolves a saved index to an available camera name and rejects displays and disconnected selections before capture. Capability queries use names to avoid a camera-unplug race selecting a display. This targets the repeated Screen Recording request; native permission behavior still needs the owner's Mac retest.
 - Initial password entry remains in the browser. Native setup assistance shows the exact preview. Bundle metadata, runtime native dialogs and Dock use the FlintEye icon; the script registers the exact installed app copy. Information shows the full release identifier and explains the authenticated RTSPS camera address separately from internal publishing addresses.
 - README and the removal guide cover script, native package, Docker, systemd and source removal, keeping data by default. An old `/Applications` copy and the script's `~/Applications` copy can coexist; remove or deliberately retain each one.
@@ -54,16 +54,16 @@ Download and extract the successful Build release run's `release-bundle` artifac
 Windows PowerShell, from the extracted bundle directory:
 
 ```powershell
-.\public\install.ps1 -Version 1.2.0-preview.10 -PackageDirectory .\public
+.\public\install.ps1 -Version 1.2.0-preview.11 -PackageDirectory .\public
 ```
 
 macOS or Linux, from the extracted bundle directory:
 
 ```sh
-bash public/install.sh --version 1.2.0-preview.10 --package-directory public
+bash public/install.sh --version 1.2.0-preview.11 --package-directory public
 ```
 
-Compare this installation with the standalone installer from the same folder and verify both SHA-256 values match. Keep the version and source commit fixed. Public download commands pin the matching 1.2.0-preview.10 development release; stable promotion waits for physical acceptance. To test the container before GHCR publication, load the matching `containers/container-amd64.tar.gz` or `container-arm64.tar.gz`, then set `FLINTEYE_IMAGE=flinteye:release-amd64` or `flinteye:release-arm64` before using Compose. The Preview 10 GHCR image is already published. Future candidate images must be loaded locally until their publication succeeds.
+Compare this installation with the standalone installer from the same folder and verify both SHA-256 values match. Keep the version and source commit fixed. Public download commands pin the matching 1.2.0-preview.11 development release; stable promotion waits for physical acceptance. To test the container before GHCR publication, load the matching `containers/container-amd64.tar.gz` or `container-arm64.tar.gz`, then set `FLINTEYE_IMAGE=flinteye:release-amd64` or `flinteye:release-arm64` before using Compose. The Preview 11 GHCR image is already published. Future candidate images must be loaded locally until their publication succeeds.
 
 ## Archived automated verification before the preview.2 changes
 

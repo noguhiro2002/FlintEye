@@ -4,6 +4,8 @@
 
 **Stable distribution of 1.2.0 requires all eight device gates below and a passing build for every OS and CPU on the same commit.** A failed or untested gate blocks stable promotion. A public UNDER DEVELOPMENT preview may distribute the passing build for testing while physical cases are pending; it must disclose those pending results and must not become Latest.
 
+Preview 11 built eight installers and both container architectures. 28 of 36 installation lifecycle cases passed every stage. 8 macOS cases await first-launch approval. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [Two-camera Linux user-install results](testing/PREVIEW_11_USB.ja.md)
+
 Preview 10 built eight installers and both container architectures. 28 of 36 lifecycle cases passed all seven stages. 8 macOS cases require first-launch approval before the installed app can be exercised. A Linux user-install test of an earlier Preview 10 candidate recorded and decoded footage from two USB cameras and one IP camera. [Preview 10 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603)
 
 For preview.9, 28 of 36 lifecycle cases passed all seven stages. Tests decoded both recorded Multiview layouts and verified playback and API key metadata after reinstalling. 8 macOS package cases passed installation, integrity and removal and await first-launch approval. Physical-device acceptance is pending. [Preview 9 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45229712775)
@@ -22,9 +24,9 @@ During preview.7, a Linux source test received two physical USB cameras and one 
 
 | Field | Required value or record |
 | --- | --- |
-| Release / application | `v1.2.0-preview.10` / `1.2.0` |
-| Tested application commit | `6508296ff967bbb5505dc51936fe0c85d144a8c7` |
-| Build | [Build release run 45609459603](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603) · [release-bundle](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603/artifacts/15023948700) |
+| Release / application | `v1.2.0-preview.11` / `1.2.0` |
+| Tested application commit | `39a44fb5a4ad31032c742e71ec81e8f19466cb66` |
+| Build | [Build release run 46340380916](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [release-bundle](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15345563037) |
 | Package identity | Record the package filename and its matching `SHA256SUMS` value; confirm `build-manifest.json` and Information agree |
 | Environment | Date, tester, device, OS/build, CPU, browser/version, install method, install/data paths, actual API address/port, camera model/resolution/fps |
 | Results | For each operation, record expected behavior, observed behavior, Pass / Fail / Not tested, and an evidence reference |
@@ -35,14 +37,14 @@ The required desktop device coverage includes Windows x64, an M1 Mac and Linux x
 
 Test both the standalone package and the one-command installer using these same files. Before GHCR publication, load the matching verified `containers/container-amd64.tar.gz` or `containers/container-arm64.tar.gz` and use the local image tag described in the [development guide](DEVELOPMENT_1_2_0.md).
 
-## Preview 10 on Windows and M1 Mac
+## Preview 11 on Windows and M1 Mac
 
-Download the installer and check its SHA-256 against the release checksum file. Confirm **Information → System** shows `1.2.0-preview.10` and the manifest commit. [Windows x64 EXE](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/FlintEye-1.2.0-windows-amd64-setup.exe) · [Apple Silicon DMG](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/FlintEye-1.2.0-macos-arm64.dmg) · [SHA256SUMS](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/SHA256SUMS)
+Download the installer and check its SHA-256 against the release checksum file. Confirm **Information → System** shows `1.2.0-preview.11` and the manifest commit. [Windows x64 EXE](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/FlintEye-1.2.0-windows-amd64-setup.exe) · [Apple Silicon DMG](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/FlintEye-1.2.0-macos-arm64.dmg) · [SHA256SUMS](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/SHA256SUMS)
 
-Each smaller OS-specific artifact includes its installer, script and `SHA256SUMS`. In its extracted directory, use `.\install.ps1 -PackageDirectory .` on Windows or `bash ./install.sh --package-directory .` on macOS. [Windows x64 artifact](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603/artifacts/15022595541) · [M1 Mac artifact](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603/artifacts/15021871670)
+Each smaller OS-specific artifact includes its installer, script and `SHA256SUMS`. In its extracted directory, use `.\install.ps1 -PackageDirectory .` on Windows or `bash ./install.sh --package-directory .` on macOS. [Windows x64 artifact](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15343781358) · [M1 Mac artifact](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15342602506)
 
-- Windows PowerShell · `.\public\install.ps1 -Version 1.2.0-preview.10 -PackageDirectory .\public`
-- macOS Terminal · `bash public/install.sh --version 1.2.0-preview.10 --package-directory public`
+- Windows PowerShell · `.\public\install.ps1 -Version 1.2.0-preview.11 -PackageDirectory .\public`
+- macOS Terminal · `bash public/install.sh --version 1.2.0-preview.11 --package-directory public`
 
 - [ ] On a fresh desktop profile, choose the administrator password directly in the browser. Close that tab before setup completes and resume with **Open FlintEye** or by launching the app again. Confirm manual guidance on a Docker/systemd setup. Confirm that a retained profile still signs in.
 - [ ] From a separate LAN or VPN device, use the active HTTPS address and verify the connection after trusting the CA. Verify the restart message and the displayed source IP when a client is outside the allowed ranges. Check error `10048` with a disposable port conflict and remove that conflict before continuing.
@@ -146,9 +148,9 @@ These checks happen after the selected preview or stable publication; they are n
 - [ ] GitHub Release downloads, sources/licenses, guides, Compose and checksums are accessible. The exact GHCR version pulls on amd64/arm64 and matches the recorded image identities; repeat the documented update/rollback route.
 - [ ] Preview status is explicit, no stable/latest promotion occurred, and the older version's assets/tags remain unchanged.
 
-## Additional checks for Preview 10
+## Additional checks for Preview 11
 
-Use the Preview 10 commit and package checksums recorded above. Record each physical-device result separately from the automated build and installation checks.
+Use the Preview 11 commit and package checksums recorded above. Record each physical-device result separately from the automated build and installation checks.
 
 - [ ] Start from a clean profile using the one-command installer, native package, Docker Compose and systemd. Confirm that the printed address works after certificate trust on another device and that the browser setup accepts the owner’s one-use code. Confirm local recovery when there is no eligible LAN or firewall permission is refused.
 - [ ] Use a separate physical client and an RTSPS-capable player. Confirm a verified certificate and authenticated read for the intended camera. Try a wrong password, an unapproved source and publish access. Confirm the relay closes when disabled.

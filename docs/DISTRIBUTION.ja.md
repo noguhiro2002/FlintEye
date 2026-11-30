@@ -129,7 +129,7 @@ ARMビルドには `ARCH=arm64` を使用してください。より新しいgli
 <a id="validation-and-development-status"></a>
 ## 検証および開発ステータス
 
-**UNDER DEVELOPMENT.** [Preview 10 のインストーラー](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10)と[固定版の GHCR イメージ](DOCKER.ja.md)を公開しています。[実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)に、テスト対象のコミット、ビルド・公開経路の結果、残る実機確認を記録しています。
+**UNDER DEVELOPMENT.** [Preview 11 のインストーラー](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11)と[固定版の GHCR イメージ](DOCKER.ja.md)を公開しています。[実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)に、テスト対象のコミット、ビルド・公開経路の結果、残る実機確認を記録しています。
 
 自動化されたチェックでは、セットアップ/認証、ストレージの保持期間、再生の境界、ワーカーの読み込み、メディアプロセスのクリーンアップ、インストーラー/リリースの整合性、およびプレビューバージョンの比較がカバーされています。フロントエンドはすべてのプラットフォームで共有ソースからコンパイルされます。ネイティブビルドジョブは合成メディアを使用してインストール済みパッケージをテストしますが、実際のカメラの動作やすべての最小OSを保証することはできません。
 

@@ -10,14 +10,14 @@ Host networking preserves ONVIF discovery and WebRTC. Docker Desktop USB forward
 
 ## Install without cloning
 
-**UNDER DEVELOPMENT.** The preview image is `ghcr.io/noguhiro2002/flinteye:1.2.0-preview.10`. Pull this version from the [public GHCR package](https://github.com/users/noguhiro2002/packages/container/package/flinteye) for installation and physical-device testing. Automated package checks passed; real-device acceptance remains in progress. This is not a stable release. You can also [build locally](#build-the-development-image).
+**UNDER DEVELOPMENT.** The preview image is `ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11`. Pull this version from the [public GHCR package](https://github.com/users/noguhiro2002/packages/container/package/flinteye) for installation and physical-device testing. Automated package checks passed; real-device acceptance remains in progress. This is not a stable release. You can also [build locally](#build-the-development-image).
 
 Published public images can be pulled without a GitHub account or token. If Docker has an expired saved credential, use `docker logout ghcr.io` before pulling anonymously. Private maintainer testing still requires an authorized account and a classic token with `read:packages`, entered at `docker login ghcr.io -u YOUR_GITHUB_USERNAME`'s password prompt; never put tokens in `.env` or command arguments.
 
-Download [compose.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/compose.yaml) from the same version's GitHub Release into a new directory, and create `.env`:
+Download [compose.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/compose.yaml) from the same version's GitHub Release into a new directory, and create `.env`:
 
 ```dotenv
-FLINTEYE_IMAGE=ghcr.io/noguhiro2002/flinteye:1.2.0-preview.10
+FLINTEYE_IMAGE=ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11
 ```
 
 The preview has no `latest` image tag. Pin the exact version as above and complete the [acceptance checks](ACCEPTANCE.md) for your hardware.
@@ -133,4 +133,4 @@ Keep `FLINTEYE_VENDOR_CACHE` set when rebuilding with this cache. Without it, Co
 
 ## 1.2.0 development: Docker Desktop
 
-Download [compose.desktop.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/compose.desktop.yaml) from Preview 10 and run `docker compose -f compose.desktop.yaml up -d`. From a checkout, use `docker compose -f deploy/compose.desktop.yaml up -d`. This bridge configuration publishes HTTP TCP 18080 and WebRTC UDP 8189 to the host loopback only. Open `http://127.0.0.1:18080` in the host browser. Configure reachable IP cameras manually; USB forwarding and ONVIF multicast discovery require another setup. The Linux host-network deployment uses the root Compose file. Both files allow up to 60 seconds for normal recording finalization on stop. Check the stop receipt and decode the final recording. [LAN server setup](LAN_ACCESS.md) · [Device acceptance](DEVELOPMENT_1_2_0.md)
+Download [compose.desktop.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/compose.desktop.yaml) from Preview 11 and run `docker compose -f compose.desktop.yaml up -d`. From a checkout, use `docker compose -f deploy/compose.desktop.yaml up -d`. This bridge configuration publishes HTTP TCP 18080 and WebRTC UDP 8189 to the host loopback only. Open `http://127.0.0.1:18080` in the host browser. Configure reachable IP cameras manually; USB forwarding and ONVIF multicast discovery require another setup. The Linux host-network deployment uses the root Compose file. Both files allow up to 60 seconds for normal recording finalization on stop. Check the stop receipt and decode the final recording. [LAN server setup](LAN_ACCESS.md) · [Device acceptance](DEVELOPMENT_1_2_0.md)

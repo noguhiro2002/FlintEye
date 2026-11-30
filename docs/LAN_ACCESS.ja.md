@@ -2,7 +2,7 @@
 
 [English](LAN_ACCESS.md) · [インストール](INSTALL.ja.md) · [監視](MONITORING.ja.md)
 
-**UNDER DEVELOPMENT.** [Preview 10](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.10) には LAN 用 HTTPS が含まれます。接続設定の保存後に FlintEye を再起動し、閲覧端末で CA を信頼してください。別の PC やスマートフォンでの実機確認は未完了です。
+**UNDER DEVELOPMENT.** [Preview 11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11) には LAN 用 HTTPS が含まれます。接続設定の保存後に FlintEye を再起動し、閲覧端末で CA を信頼してください。別の PC やスマートフォンでの実機確認は未完了です。
 
 ## アクセスの有効化
 

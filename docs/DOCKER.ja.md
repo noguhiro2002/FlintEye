@@ -12,14 +12,14 @@ Docker EngineとComposeプラグインがインストールされたLinuxサー�
 <a id="install-without-cloning"></a>
 ## クローンせずにインストールする
 
-**UNDER DEVELOPMENT.** プレビューイメージは `ghcr.io/noguhiro2002/flinteye:1.2.0-preview.10` です。導入と実機を検証するには、[公開GHCRパッケージ](https://github.com/users/noguhiro2002/packages/container/package/flinteye)からこの版を取得してください。自動パッケージチェックは通過しましたが、実機での受け入れテストは進行中です。これは安定版リリースではありません。[ローカルでのビルド](#build-the-development-image)を行うことも可能です。
+**UNDER DEVELOPMENT.** プレビューイメージは `ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11` です。導入と実機を検証するには、[公開GHCRパッケージ](https://github.com/users/noguhiro2002/packages/container/package/flinteye)からこの版を取得してください。自動パッケージチェックは通過しましたが、実機での受け入れテストは進行中です。これは安定版リリースではありません。[ローカルでのビルド](#build-the-development-image)を行うことも可能です。
 
 公開されているパブリックイメージは、GitHubアカウントやトークンなしでプルできます。Dockerに期限切れの保存済み認証情報がある場合は、匿名でプルする前に `docker logout ghcr.io` を使用してください。管理者によるプライベートテストには、引き続き認証済みのアカウントと、`read:packages` を備えたクラシックトークンが必要です。これらは `docker login ghcr.io -u YOUR_GITHUB_USERNAME` のパスワードプロンプトに入力してください。トークンを `.env` やコマンド引数に入力しないでください。
 
-同じバージョンのGitHub Releaseから [compose.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/compose.yaml) を新しいディレクトリにダウンロードし、`.env` を作成します。
+同じバージョンのGitHub Releaseから [compose.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/compose.yaml) を新しいディレクトリにダウンロードし、`.env` を作成します。
 
 ```dotenv
-FLINTEYE_IMAGE=ghcr.io/noguhiro2002/flinteye:1.2.0-preview.10
+FLINTEYE_IMAGE=ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11
 ```
 
 プレビュー版には `latest` イメージタグがありません。上記のように正確なバージョンを固定し、ハードウェア用の[受け入れチェック](ACCEPTANCE.ja.md)を完了させてください。
@@ -140,4 +140,4 @@ docker compose -f deploy/compose.dev.yaml up -d --build
 
 ## 1.2.0 development: Docker Desktop
 
-Preview 10 の [compose.desktop.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.10/compose.desktop.yaml) を取得し、`docker compose -f compose.desktop.yaml up -d` で起動します。チェックアウトでは `docker compose -f deploy/compose.desktop.yaml up -d` を使います。このブリッジ設定は HTTP の TCP 18080 と WebRTC の UDP 8189 をホストのループバックに公開します。ホストのブラウザーで `http://127.0.0.1:18080` を開き、到達できる IP カメラを手動で設定します。USB 転送と ONVIF マルチキャスト探索には別の構成が必要です。Linux のホストネットワーク構成にはルートの Compose ファイルを使います。どちらも停止時に録画を完了するため最大60秒を確保します。停止記録と最後の録画のデコード結果を確認してください。[LAN サーバーの設定](LAN_ACCESS.ja.md) · [実機確認](DEVELOPMENT_1_2_0.ja.md)
+Preview 11 の [compose.desktop.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/compose.desktop.yaml) を取得し、`docker compose -f compose.desktop.yaml up -d` で起動します。チェックアウトでは `docker compose -f deploy/compose.desktop.yaml up -d` を使います。このブリッジ設定は HTTP の TCP 18080 と WebRTC の UDP 8189 をホストのループバックに公開します。ホストのブラウザーで `http://127.0.0.1:18080` を開き、到達できる IP カメラを手動で設定します。USB 転送と ONVIF マルチキャスト探索には別の構成が必要です。Linux のホストネットワーク構成にはルートの Compose ファイルを使います。どちらも停止時に録画を完了するため最大60秒を確保します。停止記録と最後の録画のデコード結果を確認してください。[LAN サーバーの設定](LAN_ACCESS.ja.md) · [実機確認](DEVELOPMENT_1_2_0.ja.md)
