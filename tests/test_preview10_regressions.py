@@ -86,6 +86,23 @@ exit "$FLINTEYE_TEST_CURL_STATUS"
             self.assertEqual(len(found[-1]["device_aliases"]), 2)
             self.assertEqual(run.call_count, 1, "Busy and denied devices should not cause capture retries")
 
+    def test_linux_worker_retries_only_a_mode_reported_by_its_device(self):
+        from flinteye_app.workers import uvc_to_rtsp as worker
+
+        mode = dict(width=640, height=480, fps=30, input_format="mjpeg")
+        command = ["--no-env", "--recover-v4l2-mode", "--input-driver", "v4l2", "--device", "/dev/qa",
+                   "--camera-name", "QA", "--rtsp-url", "rtsp://127.0.0.1/qa", "--input-format", "h264"]
+        with patch("flinteye_app.v4l2_modes.enumerate_modes", return_value=[mode]) as probe:
+            args = worker.parse_args([*command, "--width", "auto"])
+            self.assertEqual((args.width, args.height, args.input_format), (640, 480, "mjpeg"))
+            args = worker.parse_args([*command, "--width", "640", "--height", "480"])
+            self.assertTrue(worker.recover_v4l2_mode(args))
+            self.assertEqual(args.input_format, "mjpeg")
+            self.assertFalse(worker.recover_v4l2_mode(args))
+            probe.assert_called_with(Path("/dev/qa"))
+        with patch("flinteye_app.v4l2_modes.enumerate_modes", side_effect=PermissionError):
+            self.assertFalse(worker.recover_v4l2_mode(args))
+
     def test_bundled_font_renders_distinct_japanese_labels_in_ffmpeg(self):
         path = ROOT / "flinteye_app/fonts/NotoSansJP-Regular.otf"
         self.assertEqual(Path(auto_default_font_path() or ""), path)

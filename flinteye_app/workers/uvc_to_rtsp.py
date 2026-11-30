@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
 import re
 import shlex
 import subprocess
@@ -427,11 +428,36 @@ def build_cmd(args: argparse.Namespace, encoder: str, input_driver: str) -> list
     return cmd
 
 
+def recover_v4l2_mode(args: argparse.Namespace) -> bool:
+    """Retry only the selected device, and only with a mode it actually reports."""
+    from flinteye_app.orchestrator_uvc_probe import _pick_recommended_mode, saved_capture_mode
+    from flinteye_app.v4l2_modes import enumerate_modes
+
+    path = Path(args.device or default_device_for_driver("v4l2"))
+    try:
+        modes = enumerate_modes(path)
+    except OSError:
+        return False
+    if not modes:
+        return False
+    saved = {"WIDTH": args.width, "HEIGHT": args.height, "FPS": args.fps, "INPUT_FORMAT": args.input_format}
+    mode, warning = saved_capture_mode(
+        {"driver": "v4l2", "modes": modes, "recommended": _pick_recommended_mode(modes)}, saved)
+    if not warning and (args.input_format or not mode.get("input_format")):
+        return False
+    args.width, args.height, args.fps = mode["width"], mode["height"], mode["fps"]
+    args.input_format = mode["input_format"]
+    print(f"[warn] Retrying this USB camera at {args.width}x{args.height} @ {args.fps} "
+          f"({args.input_format}). Apply Device in Settings to save the reported mode.", file=sys.stderr)
+    return True
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     pre = argparse.ArgumentParser(add_help=False)
     pre.add_argument("--env-file", default=".env")
     pre.add_argument("--no-env", action="store_true")
     pre.add_argument("--profile")
+    pre.add_argument("--recover-v4l2-mode", action="store_true")
     pre_args, _ = pre.parse_known_args(argv)
 
     env_values: dict[str, str] = {}
@@ -491,9 +517,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         choices=["high", "standard", "low"],
         help="Rate-control preset: high (4M), standard (2M), low (1M)",
     )
-    p.add_argument("--width", type=int, help="Capture width")
-    p.add_argument("--height", type=int, help="Capture height")
-    p.add_argument("--fps", type=float, default=30, help="Capture framerate")
+    p.add_argument("--recover-v4l2-mode", action="store_true", help=argparse.SUPPRESS)
+    p.add_argument("--width", type=str if pre_args.recover_v4l2_mode else int, help="Capture width")
+    p.add_argument("--height", type=str if pre_args.recover_v4l2_mode else int, help="Capture height")
+    p.add_argument("--fps", type=str if pre_args.recover_v4l2_mode else float, default=30, help="Capture framerate")
     add_capture_options(p)
     p.add_argument(
         "--input-format",
@@ -587,6 +614,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         p.set_defaults(**env_defaults)
 
     args = p.parse_args(argv)
+    if args.recover_v4l2_mode:
+        if pick_input_driver(args.input_driver) != "v4l2":
+            p.error("capture mode recovery requires a V4L2 device")
+        try:
+            args.width = int(args.width) if args.width is not None else None
+            args.height = int(args.height) if args.height is not None else None
+            args.fps = float(args.fps)
+            if any(value is not None and value < 1 for value in (args.height, args.width)) or not 0 < args.fps <= 1000:
+                raise ValueError
+        except (ValueError, OverflowError):
+            if not recover_v4l2_mode(args):
+                p.error("Invalid saved capture mode. Scan USB cameras in Settings and apply a supported mode.")
     args.env_loaded_path = None if args.no_env else env_loaded_path
     try:
         args.profile_env_token = profile_to_env_token(args.profile)
@@ -719,14 +758,12 @@ def main() -> int:
     if args.dry_run:
         return 0
 
-    try:
+    def publish() -> int:
         for idx, encoder in enumerate(encoder_candidates):
-            cmd = initial_cmd if idx == 0 else build_cmd(args, encoder, input_driver)
+            cmd = build_cmd(args, encoder, input_driver)
             if idx > 0:
                 print(f"[warn] retrying with encoder '{encoder}'", file=sys.stderr)
-                print("[info] fallback ffmpeg command:", file=sys.stderr)
                 print(format_cmd_for_display(cmd), file=sys.stderr)
-
             code = run_capture(args, cmd, input_driver)
             if code == 0:
                 return 0
@@ -736,14 +773,15 @@ def main() -> int:
                 code = run_capture(args, build_cmd(args, encoder, input_driver), input_driver)
                 if code == 0:
                     return 0
-            if args.encoder != "auto":
-                return code
+            print(f"[warn] encoder '{encoder}' failed (exit={code})", file=sys.stderr)
+        return code
 
-            print(
-                f"[warn] encoder '{encoder}' failed (exit={code})",
-                file=sys.stderr,
-            )
-
+    try:
+        original_audio = args.audio_device, args.audio_codec
+        code = publish()
+        if code and args.recover_v4l2_mode and recover_v4l2_mode(args):
+            args.audio_device, args.audio_codec = original_audio
+            return publish()
         return code
     except KeyboardInterrupt:
         return 130

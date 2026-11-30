@@ -8,6 +8,10 @@ Application version: `@VERSION@` · Source commit: `@COMMIT@` · Build run: `@RU
 @VALIDATION@
 
 <a id="downloads"></a>
+## Preview 11 の Linux USB カメラ修正
+
+以前の撮影モードが残り、検出済みのカメラが Live View に映らない問題を修正しました。撮影に失敗した場合は同じカメラが報告したモードで再試行します。**Settings → Basic → Cameras** の **Apply Device** で撮影モードを保存できます。設定値に誤りがあるカメラが含まれていても、USB 一覧を表示できます。
+
 ## ダウンロード
 
 このリリースの「アセット」から、お使いのシステム用のインストーラーをダウンロードしてください：
