@@ -50,7 +50,7 @@ from flinteye_app.orchestrator_onvif_ptz import OnvifPtzController, PtzControlEr
 from flinteye_app.orchestrator_snapshot import SnapshotError, capture_snapshot_jpeg
 from flinteye_app.orchestrator_store import RuntimeRevisionMismatch, RuntimeStore, load_env_file
 from flinteye_app.orchestrator_supervisor import OrchestratorSupervisor
-from flinteye_app.orchestrator_uvc_probe import UvcProbeCache, UvcProbeError, build_uvc_suggestion
+from flinteye_app.orchestrator_uvc_probe import UvcProbeCache, UvcProbeError, build_uvc_suggestion, saved_capture_mode
 
 
 APP_TITLE = "FlintEye API"
@@ -1363,6 +1363,7 @@ def _suggest_for_device(
     use_device_index: bool = False,
     fallback_index: int | None = None,
     replace_camera: CameraConfig | None = None,
+    confirmed_device: bool = False,
 ) -> dict[str, Any]:
     matched = replace_camera or _find_camera_by_device(config, device)
     if matched:
@@ -1387,40 +1388,36 @@ def _suggest_for_device(
         default_enabled = True
         default_bitrate = None
 
-    recommended = device.get("recommended", {})
     saved = matched.uvc.env if matched and matched.uvc else {}
     capture = {} if replace_camera else saved
-    explicit_mode = width is not None and height is not None and fps is not None
+    default_mode, mode_warning = saved_capture_mode(device, capture)
     try:
-        width = int(width if width is not None else capture.get("WIDTH") or recommended.get("width") or 1280)
-        height = int(height if height is not None else capture.get("HEIGHT") or recommended.get("height") or 720)
-        fps = float(fps if fps is not None else capture.get("FPS") or recommended.get("fps") or 30)
+        width = int(width if width is not None else default_mode["width"])
+        height = int(height if height is not None else default_mode["height"])
+        fps = float(fps if fps is not None else default_mode["fps"])
     except (ValueError, TypeError, OverflowError) as error:
         raise HTTPException(422, "Invalid capture mode") from error
     if width < 1 or height < 1 or not 0 < fps <= 1000:
         raise HTTPException(422, "Invalid capture mode")
-    if input_format is not None:
-        reported = isinstance(input_format, str) and any(
-            mode.get("input_format", "") == input_format and mode["width"] == width
-            and mode["height"] == height and abs((mode.get("fps") or fps) - fps) < .001
-            for mode in device.get("modes", [])
-        )
-        if not reported and input_format != capture.get("INPUT_FORMAT", ""):
+    modes = device.get("modes", [])
+    compatible = [mode for mode in modes if mode["width"] == width and mode["height"] == height
+                  and abs((mode.get("fps") or fps) - fps) < .001]
+    same_mode = (width, height, fps) == (default_mode["width"], default_mode["height"], default_mode["fps"])
+    if input_format:
+        reported = any(mode.get("input_format") == input_format for mode in compatible)
+        if not reported and not (same_mode and input_format == default_mode.get("input_format")):
             raise HTTPException(422, "Select a capture format reported by the camera")
-    else:
-        compatible = next((mode for mode in device.get("modes", []) if mode["width"] == width
-                           and mode["height"] == height and mode.get("fps") == fps), {})
-        saved_size = str(width) == str(capture.get("WIDTH")) and str(height) == str(capture.get("HEIGHT"))
-        if matched and not replace_camera and (not explicit_mode or saved_size):
-            input_format = capture.get("INPUT_FORMAT")
-        else:
-            input_format = compatible.get("input_format") or recommended.get("input_format")
+    elif input_format is None:
+        input_format = default_mode.get("input_format") if same_mode else None
+        if not input_format and compatible:
+            input_format = compatible[0].get("input_format")
     bitrate_value = default_bitrate if bitrate is None else str(bitrate).strip()
     suggestion = build_uvc_suggestion(
         driver=device["driver"],
         ffmpeg_device=(
             device["ffmpeg_device_index"] if use_device_index and device.get("ffmpeg_device_index")
-            else capture.get("DEVICE") or device.get("stable_device") or device["ffmpeg_device"]
+            else (device.get("stable_device") if confirmed_device else None)
+            or capture.get("DEVICE") or device.get("stable_device") or device["ffmpeg_device"]
         ),
         display_name=device.get("display_name") or default_name,
         profile=(profile or default_profile),
@@ -1444,6 +1441,8 @@ def _suggest_for_device(
         camera_body["uvc"]["extra_args"] = matched.uvc.extra_args
         camera_body["display_name"] = (suggestion["camera_name"] if camera_name is not None else matched.display_name)
         camera_body["audio"] = matched.audio.model_dump()
+    suggestion["capture_mode"] = {"width": width, "height": height, "fps": fps, "input_format": input_format or ""}
+    suggestion["capture_mode_warning"] = mode_warning
     suggestion["matched_camera_id"] = matched.id if matched else None
     return suggestion
 
@@ -1904,6 +1903,7 @@ def post_uvc_device_apply(
         config=old_cfg,
         device=device,
         replace_camera=replacement,
+        confirmed_device=expected_device is not None,
         profile=body.get("profile"),
         path=body.get("path"),
         camera_name=body.get("camera_name"),

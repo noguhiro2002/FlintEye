@@ -893,6 +893,8 @@ class OrchestratorSupervisor:
                 _append_arg(cmd, "--profile", camera.uvc.profile)
 
             uvc_env = camera.uvc.env if camera.uvc else {}
+            if sys.platform.startswith("linux") and uvc_env.get("INPUT_DRIVER", "auto") in ("auto", "v4l2"):
+                cmd.append("--recover-v4l2-mode")
             _append_arg(cmd, "--input-driver", uvc_env.get("INPUT_DRIVER"))
             _append_arg(cmd, "--device", uvc_env.get("DEVICE"))
             _append_arg(cmd, "--ffmpeg-bin", uvc_env.get("FFMPEG_BIN"))

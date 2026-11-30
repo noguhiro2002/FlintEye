@@ -18,6 +18,8 @@ In **Settings → Basic → Cameras**, discover a connected USB camera or add an
 For an IP camera, enter its address and credentials on this screen; avoid placing credentials in terminal commands.
 Apply the settings and check **Live View**. For a supported ONVIF camera, discovery and PTZ controls are available.
 
+On Linux, if a saved USB camera is detected but Live View is blank, choose **Scan USB cameras**, select the camera, review its capture mode, and choose **Apply Device**. Preview 11 can retry the same camera with a mode reported by its driver when the saved mode fails. Applying the device saves the reviewed settings and its stable device path when available. If the saved camera appears disconnected, use **Reconnect camera** to keep its stream and recordings linked.
+
 The operating system may ask for camera access. Grant it to FlintEye.
 Only the administrator can change camera and system settings.
 

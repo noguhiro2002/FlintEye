@@ -699,6 +699,38 @@ class ApiContractTests(unittest.TestCase):
                     self.assertEqual(admin.get(camera_url).status_code, 200)
                     self.assertEqual(admin.delete(camera_url).status_code, 200)
 
+    def test_linux_discovery_repairs_retained_capture_settings_only_on_apply(self):
+        admin = self.clients["admin"]
+        context = self.app.state.context
+        mode = {"width": 640, "height": 480, "fps": 30, "input_format": "mjpeg"}
+        devices, cameras = [], []
+        for index, settings in enumerate(({"WIDTH": "auto"}, {"INPUT_FORMAT": "h264"}, {"FPS": "30"})):
+            path = f"/dev/video{index}"
+            alias = f"/dev/v4l/by-id/qa-{index}"
+            devices.append({"device_id": f"v4l2-video{index}", "driver": "v4l2", "ffmpeg_device": path,
+                            "stable_device": alias, "device_aliases": [alias], "modes": [mode], "recommended": mode})
+            cameras.append({"id": f"saved{index}", "path": f"saved{index}", "type": "uvc",
+                            "uvc": {"profile": f"cam{index}", "env": {"DEVICE": path, "BITRATE": "3M", **settings}}})
+        context.store.patch_runtime({"cameras": cameras, "recording": {"record_paths": ["saved1"]}})
+        before = self.runtime.read_bytes()
+        base = "/api/v1/uvc/devices"
+        with patch.object(context.uvc_probe_cache, "get", return_value={"devices": devices}), patch.object(core, "_restart_affected"):
+            items = admin.get(base).json()["items"]
+            self.assertEqual(len(items), 3)
+            self.assertEqual([bool(d["suggestion"]["capture_mode_warning"]) for d in items], [True, True, False])
+            self.assertTrue(all(d["suggestion"]["capture_mode"] == mode for d in items))
+            self.assertEqual(self.runtime.read_bytes(), before)
+            for device in items:
+                apply = base + "/" + device["device_id"] + "/apply"
+                rejected = admin.post(apply, json={**mode, "input_format": "h264"})
+                self.assertEqual(rejected.status_code, 422)
+                result = admin.post(apply, json={"expected_device": device["stable_device"]}).json()["camera"]
+                env = result["uvc"]["env"]
+                self.assertEqual((env["WIDTH"], env["INPUT_FORMAT"], env["DEVICE"], env["BITRATE"]),
+                                 ("640", "mjpeg", device["stable_device"], "3M"))
+            self.assertEqual(context.store.get_effective().recording.record_paths, ["saved1"])
+            self.assertEqual([c.id for c in context.store.get_effective().cameras], ["saved0", "saved1", "saved2"])
+
     def test_usb_rebind_preserves_camera_identity_and_recording_references(self):
         admin = self.clients["admin"]
         context = self.app.state.context

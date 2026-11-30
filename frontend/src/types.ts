@@ -319,6 +319,8 @@ export interface ViewerCameraItem {
 }
 
 export interface UvcSuggestion {
+  capture_mode?: UvcDeviceItem["recommended"];
+  capture_mode_warning?: string;
   profile: string;
   path: string;
   rtsp_url: string;

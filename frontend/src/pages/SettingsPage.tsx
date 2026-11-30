@@ -918,19 +918,19 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
     const configuredHeight = parsePositiveInt(env.HEIGHT, device.recommended.height);
     const configuredFps = Number(env.FPS) || device.recommended.fps;
     const modeOptions = toModeOptions(device);
-    const preferred = matchedCamera ? {
+    const preferred = device.suggestion?.capture_mode ?? (matchedCamera ? {
       width: configuredWidth,
       height: configuredHeight,
       fps: configuredFps,
       input_format: env.INPUT_FORMAT,
-    } : device.recommended;
+    } : device.recommended);
     const selectedMode = modeOptions.find((mode) => mode.width === preferred.width
       && mode.height === preferred.height && mode.fps !== undefined
       && Math.abs(mode.fps - preferred.fps) < .001
       && mode.inputFormat === (preferred.input_format ?? ""));
-    const width = selectedMode?.width ?? configuredWidth;
-    const height = selectedMode?.height ?? configuredHeight;
-    const fps = selectedMode?.fps ?? configuredFps;
+    const width = selectedMode?.width ?? preferred.width;
+    const height = selectedMode?.height ?? preferred.height;
+    const fps = selectedMode?.fps ?? preferred.fps;
 
     setSuggestProfile(matchedCamera?.uvc?.profile?.trim() || device.suggestion?.profile || "cam1");
     setSuggestPath(matchedCamera?.path?.trim() || device.suggestion?.path || "uvc_cam1");
@@ -3325,6 +3325,7 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
                         Recommended: {selectedDevice.recommended.width}x{selectedDevice.recommended.height} @{" "}
                         {formatFps(selectedDevice.recommended.fps)} fps
                       </span>}
+                      {selectedDevice.suggestion?.capture_mode_warning && <span role="status">{selectedDevice.suggestion.capture_mode_warning}</span>}
                       {selectedDevice.mode_warning && <span role="status">{selectedDevice.mode_warning}</span>}
                       {selectedMatchedCamera && (
                         <span>

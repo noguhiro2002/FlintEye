@@ -6,6 +6,10 @@ Application version: `@VERSION@` · Source commit: `@COMMIT@` · Build run: `@RU
 
 @VALIDATION@
 
+## Linux USB camera recovery in Preview 11
+
+A retained USB capture mode could leave a detected camera blank in Live View. Linux camera workers now retry an unsupported saved mode on the same device. In **Settings → Basic → Cameras**, choose **Apply Device** to save the reviewed mode and stable device path. A malformed width, height or frame rate in one camera no longer prevents scanning the others.
+
 ## Downloads
 
 Download the installer for your system from this release's Assets:

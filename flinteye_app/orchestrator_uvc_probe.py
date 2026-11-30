@@ -60,6 +60,34 @@ def _pick_recommended_mode(
     return max(pool, key=lambda mode: (mode["width"] * mode["height"], mode["fps"]))
 
 
+def saved_capture_mode(device: dict[str, Any], saved: dict[str, str]) -> tuple[dict, str]:
+    """Select the edit form's initial mode without modifying the saved camera."""
+    recommended = device.get("recommended") or {"width": 1280, "height": 720, "fps": 30}
+    if not saved:
+        return recommended, ""
+    try:
+        width = int(saved.get("WIDTH") or recommended["width"])
+        height = int(saved.get("HEIGHT") or recommended["height"])
+        fps = float(saved.get("FPS") or recommended["fps"])
+        valid = width > 0 and height > 0 and 0 < fps <= 1000
+    except (ValueError, TypeError, OverflowError):
+        valid = False
+    if valid:
+        requested = {"width": width, "height": height, "fps": fps}
+        input_format = saved.get("INPUT_FORMAT")
+        if input_format:
+            requested["input_format"] = input_format
+        if device["driver"] != "v4l2" or not any(m.get("fps") for m in device.get("modes", [])):
+            return requested, ""
+        for mode in device["modes"]:
+            if (mode["width"] == width and mode["height"] == height and mode.get("fps")
+                    and abs(mode["fps"] - fps) < .001
+                    and (not input_format or input_format == mode.get("input_format"))):
+                return mode, ""
+    return recommended, ("The saved capture mode is invalid or was not reported by this camera. "
+                         "Review the suggested mode and choose Apply Device to save it.")
+
+
 def _parse_avfoundation_devices(text: str) -> list[dict[str, Any]]:
     devices: list[dict[str, Any]] = []
     in_video = False
