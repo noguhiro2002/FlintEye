@@ -208,7 +208,9 @@ jobs:
         if: matrix.os == 'windows' && matrix.arch == 'arm64'
         run: python packaging/build_windows_crypto.py
       - name: Python packaging dependencies
-        run: python -m pip install -c packaging/constraints.txt -r requirements.txt -r packaging/requirements-build.txt meson==1.9.1 ninja==1.13.0
+        env:
+          PIP_DISABLE_PIP_VERSION_CHECK: '1'
+        run: python -X faulthandler -m pip install -c packaging/constraints.txt -r requirements.txt -r packaging/requirements-build.txt meson==1.9.1 ninja==1.13.0
       - name: Native process ownership and application quit checks
         shell: bash
         run: |

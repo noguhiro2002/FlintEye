@@ -66,6 +66,11 @@ if [ -d vendor/src/libva ]; then
 fi
 if [ -d vendor/src/amf-headers ]; then
   cp -R vendor/src/amf-headers/AMF "$prefix/include/"
+  case "$host_os" in
+    MINGW*|MSYS*|CYGWIN*)
+      patch -d vendor/src/libvpl -p1 < packaging/patches/libvpl-mingw.patch
+      ;;
+  esac
   cmake -S vendor/src/libvpl -B vendor/build/libvpl -G Ninja \
     -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF -DINSTALL_EXAMPLES=OFF \

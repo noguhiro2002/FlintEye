@@ -272,7 +272,13 @@ async function configureMultiview() {
   for (const index of [1, 2]) await page.getByRole('checkbox', { name: new RegExp(`^QA camera ${index}`) }).check();
   await page.getByLabel(/^Tile Count/).fill('2');
   await page.getByRole('spinbutton', { name: /^FPS\b/ }).fill('5');
-  await page.getByLabel(/^Encoder/).fill('libx264');
+  const encoder = page.getByRole('combobox', { name: 'Multiview encoder', exact: true });
+  if (await encoder.count()) {
+    await encoder.selectOption('libx264');
+  } else {
+    // The lifecycle harness also rechecks older published packages.
+    await page.getByRole('textbox', { name: /^Encoder\b/ }).fill('libx264');
+  }
   await page.getByRole('combobox', { name: /^Quality Preset/ }).selectOption('low');
   await saveCameraForm();
   const { multiview: config } = await json('/api/v1/config/effective');
