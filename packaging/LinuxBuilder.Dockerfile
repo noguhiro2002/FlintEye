@@ -13,7 +13,7 @@ RUN dnf upgrade -y --refresh \
        python3.12 python3.12-pip openssl-devel bzip2-devel libffi-devel zlib-devel \
        xz-devel readline-devel sqlite-devel tk-devel libuuid-devel libX11-devel \
        libXft-devel libXext-devel libXScrnSaver-devel git tar gzip patch which \
-       dejavu-sans-fonts \
+       dejavu-sans-fonts libva libdrm-devel \
     && dnf clean all
 COPY --from=node /usr/local/ /opt/node/
 COPY --from=go /usr/local/go /usr/local/go

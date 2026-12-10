@@ -26,6 +26,7 @@ from flinteye_app import orchestrator_api as core
 from flinteye_app.cli import initialize
 from flinteye_app.flinteye_routes import install_routes
 from flinteye_app.orchestrator_auth import generate_session_secret, hash_password
+from flinteye_app.video_encoders import EncoderCapability
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'packaging'))
 from qa_onvif import onvif_fixture, USERNAME, PASSWORD
@@ -656,6 +657,35 @@ class ApiContractTests(unittest.TestCase):
             self.assertEqual(admin.delete(path).status_code, 200)
             self.assertEqual(admin.get(path).status_code, 404)
 
+    def test_encoder_choices_use_each_publishers_binary_and_proven_active_streams(self):
+        context = self.app.state.context
+        admin = self.clients["admin"]
+        context.store.patch_runtime({
+            "cameras": [{"id": "usb-main", "type": "uvc", "path": "usb-main", "uvc": {
+                "profile": "cam1", "env": {"FFMPEG_BIN": "default-usb", "WIDTH": "640"},
+                "extra_args": ["--ffmpeg-bin=usb-ffmpeg", "--height", "480"],
+            }}],
+            "multiview": {"ffmpeg_bin": "mv-ffmpeg", "layout": {"canvas_width": 1280, "canvas_height": 720}},
+        })
+        options = (EncoderCapability("libx264", "cpu"), EncoderCapability("h264_vaapi", "gpu"))
+        with (patch.object(context.encoder_probe_cache, "get", return_value=options) as probe,
+              patch.object(context.supervisor, "reported_video_encoders",
+                           side_effect=[{"": "libx264"}, {"multiview_1": "h264_vaapi", "multiview_2": "libx264"}]),
+              patch("flinteye_app.monitoring.media_paths", return_value=[
+                  {"name": "usb-main", "ready": True}, {"name": "multiview_1", "ready": True},
+                  {"name": "multiview_2", "ready": False},
+              ])):
+            response = admin.get("/api/v1/encoders", params={"target": "uvc", "camera_id": "usb-main", "refresh": True})
+            self.assertEqual(response.status_code, 200, response.text)
+            self.assertEqual(response.json(), {"items": [vars(option) for option in options],
+                                               "active": {"usb-main": "libx264"}})
+            probe.assert_called_with("usb-ffmpeg", cwd=context.workspace_dir, size=(640, 480), refresh=True)
+            response = admin.get("/api/v1/encoders", params={"target": "multiview"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["active"], {"multiview_1": "h264_vaapi"})
+            probe.assert_called_with("mv-ffmpeg", cwd=context.workspace_dir, size=(1280, 720), refresh=False)
+        self.assertEqual(admin.get("/api/v1/encoders", params={"target": "uvc", "camera_id": "missing"}).status_code, 404)
+
     def test_usb_discovery_add_remove_and_readd_supported_modes(self):
         admin = self.clients['admin']
         store = self.app.state.context.store
@@ -676,7 +706,7 @@ class ApiContractTests(unittest.TestCase):
                 with (patch.object(self.app.state.context.uvc_probe_cache, 'get', return_value=fixture),
                       patch.object(core, '_restart_affected')):
                     self.assertEqual(admin.get(base, params={'refresh': True}).json()['items'][0]['modes'], modes)
-                    expected = {**modes[1], 'path': f'qa-{driver}'}
+                    expected = {**modes[1], 'path': f'qa-{driver}', 'encoder': 'libx264'}
                     suggestion = admin.post(device_url+'/suggest', json=expected).json()['suggestion']
                     self.assertEqual(suggestion['runtime_camera']['uvc']['env']['HEIGHT'], '1080')
                     prior = self.runtime.read_bytes()
@@ -686,6 +716,7 @@ class ApiContractTests(unittest.TestCase):
                     saved = store.get_effective().cameras[0]
                     self.assertEqual(saved.uvc.env['DEVICE'], capture_device)
                     self.assertEqual(saved.uvc.env['INPUT_DRIVER'], driver)
+                    self.assertEqual(saved.uvc.env['ENCODER'], 'libx264')
                     self.assertFalse(saved.audio.enabled)
                     self.assertEqual(admin.delete(camera_url).status_code, 200)
                     self.assertEqual(admin.get(camera_url).status_code, 404)

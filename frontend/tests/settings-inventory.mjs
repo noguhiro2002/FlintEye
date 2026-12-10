@@ -11,6 +11,7 @@ const files = {
   'components/SettingsHelp.tsx': 'settings-help',
   'components/EventRecordings.tsx': 'event-recording',
   'components/ApiAccess.tsx': 'api-access', 'components/MultiviewLayoutEditor.tsx': 'multiview-layout',
+  'components/VideoEncoderSelect.tsx': 'video-encoder',
 };
 const controls = new Map();
 const normalize = value => value.replace(/\s+/g, ' ').trim();

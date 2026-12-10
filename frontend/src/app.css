@@ -282,6 +282,20 @@ body,
   gap: 12px;
 }
 
+.encoder-setting {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.encoder-setting label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.encoder-setting button {
+  justify-self: start;
+}
+
 .form-grid label {
   display: grid;
   align-content: start;

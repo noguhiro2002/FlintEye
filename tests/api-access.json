@@ -20,6 +20,7 @@
     "/api/v1/desktop": "GET",
     "/api/v1/desktop/startup": "GET PUT",
     "/api/v1/diagnostics": "GET",
+    "/api/v1/encoders": "GET",
     "/api/v1/ip-cameras/probe": "POST",
     "/api/v1/media/use-bundled": "POST",
     "/api/v1/mediamtx/config": "GET PATCH",

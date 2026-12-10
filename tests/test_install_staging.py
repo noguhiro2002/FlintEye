@@ -46,9 +46,10 @@ class DownloadStagingTests(unittest.TestCase):
                     'pgrep': 'exit 1',
                     'sudo': 'touch "$FLINTEYE_QA_CAPTURE"',
                     'hdiutil': '[ "$1" != attach ] || { touch "$FLINTEYE_QA_CAPTURE"; exit 71; }',
-                    'dpkg-deb': ('mkdir -p "$3/opt/flinteye"\n'
+                    'dpkg-deb': ('mkdir -p "$3/opt/flinteye/_internal/bin"\n'
                                  'printf "#!/bin/sh\\nprintf \'%%s\\\\n\' \\"\\$FLINTEYE_QA_RELEASE\\"\\n" > "$3/opt/flinteye/FlintEye"\n'
-                                 'chmod +x "$3/opt/flinteye/FlintEye"\ntouch "$FLINTEYE_QA_CAPTURE"'),
+                                 'printf "#!/bin/sh\\nexit 0\\n" > "$3/opt/flinteye/_internal/bin/ffmpeg"\n'
+                                 'chmod +x "$3/opt/flinteye/FlintEye" "$3/opt/flinteye/_internal/bin/ffmpeg"\ntouch "$FLINTEYE_QA_CAPTURE"'),
                     'curl': '''out='' head=0
 while [ "$#" -gt 1 ]; do
   case "$1" in

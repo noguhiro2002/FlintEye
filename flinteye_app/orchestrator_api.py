@@ -20,13 +20,13 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 from flinteye_app.flinteye_runtime import application_dir
 from flinteye_app.recording_archive import ArchiveError, ArchiveSettings, EventRequest, RecordingArchive
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -51,6 +51,7 @@ from flinteye_app.orchestrator_snapshot import SnapshotError, capture_snapshot_j
 from flinteye_app.orchestrator_store import RuntimeRevisionMismatch, RuntimeStore, load_env_file
 from flinteye_app.orchestrator_supervisor import OrchestratorSupervisor
 from flinteye_app.orchestrator_uvc_probe import UvcProbeCache, UvcProbeError, build_uvc_suggestion, saved_capture_mode
+from flinteye_app.video_encoders import EncoderProbeCache, supported_selection
 
 
 APP_TITLE = "FlintEye API"
@@ -84,6 +85,7 @@ class AppContext:
             log_manager=self.log_manager,
         )
         self.uvc_probe_cache = UvcProbeCache()
+        self.encoder_probe_cache = EncoderProbeCache()
         from flinteye_app.orchestrator_snapshot import SnapshotPool
         self.snapshot_pool = SnapshotPool()
         self.ptz_controller = OnvifPtzController()
@@ -1787,6 +1789,74 @@ def _find_probe_device_or_404(result: dict[str, Any], device_id: str) -> dict[st
     raise HTTPException(status_code=404, detail=f"UVC device not found: {device_id}")
 
 
+def _uvc_encoder_probe_setting(camera: CameraConfig, env_key: str, flag: str, default: Any) -> Any:
+    uvc = camera.uvc
+    if uvc is None:
+        return default
+    value = uvc.env.get(env_key, default)
+    for index, argument in enumerate(uvc.extra_args):
+        name, equals, inline = argument.partition("=")
+        if name == flag:
+            value = inline if equals else uvc.extra_args[index + 1] if index + 1 < len(uvc.extra_args) else value
+    return value
+
+
+@app.get("/api/v1/encoders", dependencies=[Depends(require_admin)])
+def get_video_encoders(
+    request: Request,
+    target: Literal["uvc", "multiview"],
+    camera_id: str | None = None,
+    width: int | None = Query(default=None, ge=1, le=8192),
+    height: int | None = Query(default=None, ge=1, le=8192),
+    refresh: bool = False,
+) -> dict[str, Any]:
+    from flinteye_app.monitoring import media_paths
+    import httpx
+
+    context = get_context(request)
+    config = context.store.get_effective()
+    reported = {}
+    if target == "multiview":
+        if camera_id is not None:
+            raise HTTPException(422, "Camera ID applies only to a USB encoder")
+        ffmpeg = config.multiview.ffmpeg_bin
+        layout = config.multiview.layout
+        size = (width or layout.canvas_width, height or layout.canvas_height)
+        reported = context.supervisor.reported_video_encoders("multiview")
+    elif camera_id:
+        camera = next((cam for cam in config.cameras if cam.id == camera_id and cam.type == "uvc"), None)
+        if camera is None:
+            raise HTTPException(404, "USB camera not found")
+        ffmpeg = str(_uvc_encoder_probe_setting(camera, "FFMPEG_BIN", "--ffmpeg-bin", "ffmpeg"))
+        try:
+            size = (
+                width or int(_uvc_encoder_probe_setting(camera, "WIDTH", "--width", 640)),
+                height or int(_uvc_encoder_probe_setting(camera, "HEIGHT", "--height", 480)),
+            )
+        except (TypeError, ValueError):
+            size = (640, 480)
+        encoder = context.supervisor.reported_video_encoders(f"camera:{camera.id}").get("")
+        if encoder:
+            reported[camera.path] = encoder
+    else:
+        ffmpeg = "ffmpeg"
+        size = (width or 640, height or 480)
+    if any(not 1 <= dimension <= 8192 for dimension in size) or size[0] * size[1] > 8192 * 4320:
+        raise HTTPException(422, "Unsupported dimensions for the encoder test")
+    try:
+        capabilities = context.encoder_probe_cache.get(ffmpeg, cwd=context.workspace_dir, size=size, refresh=refresh)
+    except (OSError, subprocess.SubprocessError):
+        raise HTTPException(503, "The configured FFmpeg could not be tested") from None
+    active = {}
+    if reported:
+        try:
+            active = {item["name"]: reported[item["name"]] for item in media_paths(config)
+                      if item.get("ready") is True and item.get("name") in reported}
+        except (httpx.HTTPError, OSError, ValueError):
+            pass
+    return {"items": [vars(capability) for capability in capabilities], "active": active}
+
+
 @app.get("/api/v1/uvc/devices", dependencies=[Depends(require_admin)])
 def get_uvc_devices(request: Request, refresh: bool = False) -> dict[str, Any]:
     context = get_context(request)
@@ -1917,6 +1987,11 @@ def post_uvc_device_apply(
     )
 
     runtime_camera = suggestion["runtime_camera"]
+    if "encoder" in body:
+        encoder = body["encoder"]
+        if not isinstance(encoder, str) or not supported_selection(encoder):
+            raise HTTPException(422, "Invalid USB video encoder")
+        runtime_camera["uvc"]["env"]["ENCODER"] = encoder
     new_path = runtime_camera["path"].lower()
     matched_id = suggestion["matched_camera_id"]
 

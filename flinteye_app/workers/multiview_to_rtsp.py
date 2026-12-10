@@ -14,6 +14,16 @@ import shlex
 import subprocess
 from flinteye_app.process_lifetime import popen_background, run_background
 from flinteye_app.subprocess_utils import background_process_options
+from flinteye_app.video_encoders import (
+    announce_encoder,
+    build_encoder_candidates,
+    encoder_device_args,
+    encoder_output_args,
+    encoder_process_environment,
+    encoder_upload_filter,
+    get_available_encoders,
+    publisher_encoder_devices,
+)
 import sys
 import threading
 import time
@@ -22,26 +32,6 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
-
-WINDOWS_ENCODERS = [
-    "h264_qsv",
-    "h264_amf",
-    "h264_nvenc",
-    "libx264",
-]
-
-MACOS_ENCODERS = [
-    "h264_videotoolbox",
-    "libx264",
-]
-
-LINUX_ENCODERS = [
-    "h264_v4l2m2m",
-    "h264_nvenc",
-    "h264_qsv",
-    "h264_amf",
-    "libx264",
-]
 
 QUALITY_PRESETS = {
     "high": {"bitrate": "4M", "maxrate": "4M", "bufsize": "8M"},
@@ -316,30 +306,6 @@ def run_capture(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     return run_background(cmd, **background_process_options(), capture_output=True, text=True, check=False)
 
 
-def preferred_encoders_for_platform() -> list[str]:
-    if sys.platform.startswith("win"):
-        return WINDOWS_ENCODERS
-    if sys.platform == "darwin":
-        return MACOS_ENCODERS
-    if sys.platform.startswith("linux"):
-        return LINUX_ENCODERS
-    return LINUX_ENCODERS
-
-
-def get_available_encoders(ffmpeg_bin: str) -> set[str]:
-    result = run_capture([ffmpeg_bin, "-hide_banner", "-encoders"])
-    text = (result.stdout or "") + "\n" + (result.stderr or "")
-    encoders: set[str] = set()
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("--"):
-            continue
-        m = re.match(r"^[A-Z\.]{6}\s+([^\s]+)\s+", line)
-        if m:
-            encoders.add(m.group(1))
-    return encoders
-
-
 def ffmpeg_help_contains_option(ffmpeg_bin: str, help_target: str, option_name: str) -> bool:
     result = run_capture([ffmpeg_bin, "-hide_banner", "-h", help_target])
     text = (result.stdout or "") + "\n" + (result.stderr or "")
@@ -389,26 +355,6 @@ def resolve_input_stall_timeout_option(args: argparse.Namespace) -> None:
             "[warn] no supported FFmpeg RTSP timeout option found; input stall timeout is disabled",
             file=sys.stderr,
         )
-
-
-def build_encoder_candidates(available: set[str], requested: str) -> list[str]:
-    if requested != "auto":
-        if requested not in available:
-            raise ValueError(
-                f"Requested encoder '{requested}' is not available in this ffmpeg build."
-            )
-        return [requested]
-
-    candidates = [enc for enc in preferred_encoders_for_platform() if enc in available]
-    if not candidates:
-        raise ValueError("No supported H.264 encoder found in this ffmpeg build.")
-    return candidates
-
-
-def preferred_pix_fmt_for_encoder(encoder: str) -> str:
-    if encoder in {"h264_qsv", "h264_amf"}:
-        return "nv12"
-    return "yuv420p"
 
 
 def resolve_rate_control(args: argparse.Namespace) -> None:
@@ -833,7 +779,8 @@ def build_page_command(
     view: ViewSpec,
     encoder: str,
 ) -> list[str]:
-    cmd = [args.ffmpeg_bin, "-hide_banner", "-loglevel", args.loglevel]
+    device = getattr(args, "encoder_devices", {}).get(encoder)
+    cmd = [args.ffmpeg_bin, "-hide_banner", "-loglevel", args.loglevel, *encoder_device_args(encoder, device)]
 
     placements = view.placements or [*view.sources, *([None] * (len(view.slots) - len(view.sources)))]
     network_input_indexes = [
@@ -985,9 +932,12 @@ def build_page_command(
         "".join(labels)
         + f"xstack=inputs={len(view.slots)}:layout={layout}:fill=black[outv]"
     )
+    output_label = "[outv]"
+    upload = encoder_upload_filter(encoder)
+    if upload:
+        chains.append(f"{output_label}{upload}[hwout]")
+        output_label = "[hwout]"
     filter_complex = ";".join(chains)
-
-    pix_fmt = preferred_pix_fmt_for_encoder(encoder)
     output_path = f"{args.output_prefix}_{view.index}"
     output_url = join_rtsp_url(args.output_rtsp_base_url, output_path)
 
@@ -995,12 +945,9 @@ def build_page_command(
         "-filter_complex",
         filter_complex,
         "-map",
-        "[outv]",
+        output_label,
         "-an",
-        "-pix_fmt",
-        pix_fmt,
-        "-c:v",
-        encoder,
+        *encoder_output_args(encoder),
         "-bf",
         str(args.bframes),
     ]
@@ -1342,13 +1289,14 @@ def start_runtime_process(
         )
         print(format_cmd_for_display(cmd), file=sys.stderr)
     runtime.process = popen_background(
-        cmd, **background_process_options(),
+        cmd, env=encoder_process_environment(encoder), **background_process_options(),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.PIPE,
         text=True,
         encoding="utf-8",
         errors="replace",
     )
+    announce_encoder(encoder, output_path)
     runtime.started_at = time.time()
     if runtime.process.stderr is not None:
         stderr = runtime.process.stderr
@@ -1552,6 +1500,10 @@ def main() -> int:
         print(str(e), file=sys.stderr)
         return 2
 
+    args.encoder_devices = publisher_encoder_devices(
+        args.ffmpeg_bin, encoder_candidates,
+        size=(args.canvas_width, args.canvas_height), dry_run=args.dry_run,
+    )
     if args.text_overlay_enabled:
         if not has_drawtext_filter(args.ffmpeg_bin):
             print("[warn] drawtext filter is unavailable; multiview text overlays are disabled", file=sys.stderr)

@@ -149,6 +149,20 @@ This development preview includes opt-in HTTPS at `https://SERVER-IP:18080`, wit
 
 [Full user guide →](docs/USER_GUIDE.md)
 
+### Video encoders in Preview 12
+
+In **Settings → Cameras**, choose an encoder for each USB camera. In **Settings → Multiview**, choose the encoder for the combined stream. FlintEye lists the H.264 encoders that pass a short test with the configured FFmpeg and labels them as CPU, GPU, or dedicated hardware. Select **Auto** to let FlintEye try compatible encoders in order. The settings show the encoder in use once the stream is ready. Use **Refresh encoders** after changing drivers.
+
+| Native package | Hardware encoders compiled into FFmpeg |
+| --- | --- |
+| Linux x64 | VA-API, NVIDIA NVENC, AMD AMF, Intel Quick Sync |
+| Linux ARM64 | VA-API, NVIDIA NVENC, V4L2 M2M |
+| Windows x64 | NVIDIA NVENC, AMD AMF, Intel Quick Sync, Media Foundation |
+| Windows ARM64 | NVIDIA NVENC, Media Foundation |
+| macOS Intel and Apple silicon | VideoToolbox |
+
+The packages include the software H.264 encoder `libx264`. The hardware choices depend on the drivers and devices usable by the account that runs FlintEye. Install GPU drivers through the operating system or GPU vendor. For an existing Linux `--user` installation, check the package's runtime library requirements before upgrading. [Linux runtime dependencies](packaging/nfpm.yaml)
+
 ## Uninstall
 
 **Accounts, settings and recordings are kept by default.** Quit FlintEye completely before removing it. Closing the browser or choosing **Stop monitoring** leaves the application running.

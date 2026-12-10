@@ -6,6 +6,7 @@ from flinteye_app.flinteye_runtime import worker_command
 import logging
 import json
 import os
+import re
 import signal
 import shlex
 import socket
@@ -26,6 +27,7 @@ from flinteye_app.multiview_layout import is_public_source, public_source, uniqu
 from flinteye_app.orchestrator_logging import LogManager, infer_line_level, parse_duration_to_seconds
 from flinteye_app.orchestrator_models import CameraConfig, RuntimeConfig
 from flinteye_app.orchestrator_snapshot import SnapshotError, capture_snapshot_jpeg
+from flinteye_app.video_encoders import ENCODER_STATUS_PREFIX
 
 
 logger = logging.getLogger("orchestrator.supervisor")
@@ -93,6 +95,7 @@ class ManagedProcess:
     output_thread: threading.Thread | None = None
     audio_source: str | None = None
     audio_failures: int = 0
+    video_encoders: dict[str, str] = field(default_factory=dict)
 
     def is_running(self) -> bool:
         return self.process is not None and self.process.poll() is None
@@ -715,10 +718,11 @@ class OrchestratorSupervisor:
             self._refresh_healthcheck_schedule(proc, reference_time=proc.started_at)
             proc.healthcheck_failures = 0
             proc.last_healthcheck_error = None
+            proc.video_encoders = {}
             if proc.process.stdout is not None:
                 proc.output_thread = threading.Thread(
                     target=self._pump_process_output,
-                    args=(proc.key, proc.process.stdout),
+                    args=(proc.key, proc.process.stdout, proc.video_encoders),
                     daemon=True,
                 )
                 proc.output_thread.start()
@@ -741,13 +745,17 @@ class OrchestratorSupervisor:
             proc.maintenance_next_at = None
             logger.exception("failed to start %s", proc.key)
 
-    def _pump_process_output(self, process_key: str, stream: Any) -> None:
+    def _pump_process_output(self, process_key: str, stream: Any, video_encoders: dict[str, str]) -> None:
         process_logger = self.log_manager.get_process_logger(process_key)
         try:
             for raw_line in stream:
                 line = raw_line.rstrip()
                 if not line:
                     continue
+                if line.startswith(ENCODER_STATUS_PREFIX):
+                    encoder, _, path = line[len(ENCODER_STATUS_PREFIX):].partition(" ")
+                    if re.fullmatch(r"[a-zA-Z0-9_]+", encoder) and (not path or re.fullmatch(r"[a-zA-Z0-9_.-]+", path)):
+                        video_encoders[path] = encoder
                 process_logger.log(infer_line_level(line), line)
         except Exception:
             logger.exception("failed while reading child output for %s", process_key)
@@ -1677,6 +1685,11 @@ class OrchestratorSupervisor:
                 proc.next_restart_at = min(proc.next_restart_at or now, now + 0.5)
             self._schedule_multiview_restart(source_key=key, exit_code=None, now=now)
             return True
+
+    def reported_video_encoders(self, process_key: str) -> dict[str, str]:
+        with self._lock:
+            proc = self._processes.get(process_key)
+            return proc.video_encoders.copy() if proc and proc.is_running() else {}
 
     def process_status(self) -> dict[str, Any]:
         with self._lock:

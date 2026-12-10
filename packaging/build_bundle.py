@@ -38,9 +38,22 @@ ffmpeg = str(vendor / 'bin' / ('ffmpeg' + suffix))
 configuration = subprocess.check_output([ffmpeg, '-hide_banner', '-buildconf'], text=True, stderr=subprocess.STDOUT)
 if '--enable-nonfree' in configuration:
     raise SystemExit('FFmpeg --enable-nonfree binaries cannot be redistributed')
-for option, required in [('-filters', 'drawtext'), ('-encoders', 'libx264')]:
-    result = subprocess.run([ffmpeg, '-hide_banner', option], capture_output=True, text=True, check=True)
-    if required not in result.stdout + result.stderr: raise SystemExit(f'FFmpeg must include {required}')
+sys.path.insert(0, str(ROOT))
+from flinteye_app.video_encoders import get_available_encoders
+gpu_encoders = {
+    ('linux', 'amd64'): {'h264_vaapi', 'h264_nvenc', 'h264_amf', 'h264_qsv'},
+    ('linux', 'arm64'): {'h264_vaapi', 'h264_nvenc', 'h264_v4l2m2m'},
+    ('win32', 'amd64'): {'h264_nvenc', 'h264_amf', 'h264_qsv', 'h264_mf'},
+    ('win32', 'arm64'): {'h264_nvenc', 'h264_mf'},
+    ('darwin', 'amd64'): {'h264_videotoolbox'},
+    ('darwin', 'arm64'): {'h264_videotoolbox'},
+}
+missing = ({'libx264'} | gpu_encoders[(sys.platform, architecture)]) - get_available_encoders(ffmpeg)
+if missing:
+    raise SystemExit(f'FFmpeg missing required encoders: {", ".join(sorted(missing))}')
+filters = subprocess.check_output([ffmpeg, '-hide_banner', '-filters'], text=True, stderr=subprocess.STDOUT)
+if 'drawtext' not in filters:
+    raise SystemExit('FFmpeg must include drawtext')
 subprocess.run([sys.executable, str(ROOT / 'packaging/smoke_private_input.py'),
                 '--ffmpeg', ffmpeg, '--ffprobe', str(vendor / 'bin' / ('ffprobe' + suffix)),
                 '--mediamtx', str(vendor / 'bin' / ('mediamtx' + suffix))], check=True, cwd=ROOT)

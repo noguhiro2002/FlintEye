@@ -6,13 +6,13 @@ ARG QA_GID=1000
 ARG USER_INSTALL=0
 RUN if command -v apt-get >/dev/null; then \
       if [ "$USER_INSTALL" = 1 ]; then \
-        set -- libx11-6 libxext6 libxrender1 libxft2 libxss1 alsa-utils; \
+        set -- libx11-6 libxext6 libxrender1 libxft2 libxss1 libva2 libva-drm2 alsa-utils; \
       else set -- sudo; fi; \
       apt-get update && apt-get install -y --no-install-recommends curl ca-certificates procps \
         xvfb dbus-x11 libgtk-3-bin x11-utils fonts-dejavu-core "$@"; \
     else \
       if [ "$USER_INSTALL" = 1 ]; then \
-        set -- rpm cpio 'libc.so.6(GLIBC_2.35)(64bit)' libX11 libXext libXrender libXft libXScrnSaver alsa-utils; \
+        set -- rpm cpio 'libc.so.6(GLIBC_2.35)(64bit)' libX11 libXext libXrender libXft libXScrnSaver libva alsa-utils; \
       else set -- sudo; fi; \
       dnf install -y curl-minimal ca-certificates procps-ng xorg-x11-server-Xvfb \
         dbus-x11 gtk3 xorg-x11-utils dejavu-sans-fonts "$@" && dnf clean all; \
