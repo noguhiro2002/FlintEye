@@ -166,11 +166,12 @@ The packages include the software H.264 encoder `libx264`. The hardware choices 
 
 #### Linux encoder benchmark
 
-The Preview 12 DEB was installed with `install.sh --user` and run as a regular user on December 10, 2026. The test used Ubuntu 24.04 userspace with Linux 7.0.0-43, eight logical CPUs assigned to the Linux guest, an AMD Ryzen 7 8845HS with Radeon 780M, and Mesa 25.2.8. One physical Vimicro Venus USB 2.0 camera and one local 1280×720 H.264 RTSP fixture at 15 fps supplied video to a single FlintEye instance. The IP stream used `copy`. Both camera streams recorded, and RTSP readers consumed the USB and Multiview outputs.
+**Read every arrow as CPU encoding → GPU encoding.** Each row keeps the same USB input and switches both USB and Multiview from `libx264` (CPU) to `h264_vaapi` (GPU).
 
-Both encoder configurations used 2 Mbps for USB and 4 Mbps for one 1920×1080 Multiview output at 15 fps. Each configuration used zero B-frames. The software configuration used the bundled `libx264` with the `veryfast` preset. Each row compares `libx264 (CPU)` → `h264_vaapi (GPU)` for both publishers, using the median of three 12-second steady-state samples per encoder.
+- **Linux CPU** covers the whole test system. **FlintEye CPU** covers the app and its child processes, including the USB and Multiview workers shown in the next two columns. Every CPU percentage uses the total capacity of the eight logical CPUs.
+- **GPU encode engine** is the percentage of time the GPU's dedicated video encoder was busy. **Measured USB output fps** counts the frames delivered each second, while the first column shows the camera's capture settings.
 
-| USB capture mode | Linux CPU | FlintEye CPU | USB CPU | Multiview CPU | GPU video encode | Delivered USB fps |
+| USB input | Linux CPU | FlintEye CPU | USB worker CPU | Multiview worker CPU | GPU encode engine | Measured USB output fps |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 640×480 at 15 fps (MJPEG) | 31.9% → 17.9% | 18.6% → 4.4% | 3.5% → 0.2% | 13.1% → 1.9% | 0.0% → 8.0% | 15.1 → 15.2 |
 | 640×480 at 30 fps (MJPEG) | 32.2% → 17.7% | 19.2% → 4.2% | 5.0% → 0.4% | 12.2% → 2.0% | 0.0% → 7.4% | 29.6 → 30.0 |
@@ -178,9 +179,13 @@ Both encoder configurations used 2 Mbps for USB and 4 Mbps for one 1920×1080 Mu
 | 1600×1200 at 15 fps (MJPEG) | 38.6% → 19.0% | 25.5% → 5.5% | 11.3% → 0.5% | 12.1% → 2.4% | 0.0% → 11.8% | 15.0 → 15.0 |
 | 800×600 at 20 fps (YUYV422) | 30.5% → 18.4% | 17.3% → 4.9% | 4.9% → 0.5% | 10.7% → 1.9% | 0.0% → 9.1% | 20.0 → 20.1 |
 
-FlintEye's CPU usage fell by **71.8–78.5%** across these inputs. Multiview delivered **15.0–15.2 fps** across the ten configurations. With VA-API, the two publishers used **7.4–11.8%** of the GPU video encode engine's time.
+At 1600×1200 and 15 fps, switching to GPU encoding lowered whole-system CPU usage from 38.6% to 19.0%. FlintEye CPU usage fell from 25.5% to 5.5%, a drop of 20 percentage points or about 78% of its CPU usage before the switch. The GPU encoder was busy 11.8% of the time, and USB output stayed at 15.0 fps.
 
-CPU percentages are normalized to all eight logical CPUs. Linux CPU includes system work such as soft interrupts, which accounted for 12.7–12.8% of CPU time in these samples. FlintEye CPU covers the app and its media and recording processes. The GPU column uses AMD's DRM encode-engine time counters and counts each DRM client once. [Linux DRM client usage statistics](https://docs.kernel.org/6.15/gpu/drm-usage-stats.html)
+Across the five input modes, FlintEye CPU usage fell by **71.8–78.5%**, and Multiview delivered **15.0–15.2 fps**. With VA-API, the two streams used **7.4–11.8%** of the GPU video encode engine's time.
+
+The test ran the Preview 12 DEB installed with `install.sh --user` on December 10, 2026. The Linux guest used Ubuntu 24.04 userspace, Linux 7.0.0-43, eight logical CPUs, an AMD Ryzen 7 8845HS with Radeon 780M, and Mesa 25.2.8. One physical Vimicro Venus USB 2.0 camera and one local 1280×720 H.264 RTSP test stream at 15 fps supplied video to a single FlintEye instance. The IP stream used `copy`. FlintEye recorded both cameras, and local RTSP clients received the USB and Multiview streams.
+
+Both encoder configurations used 2 Mbps for USB and 4 Mbps for a 1920×1080 Multiview output at 15 fps, with zero B-frames. `libx264` used the `veryfast` preset. The table shows the median of three 12-second samples taken after each configuration stabilized. Linux CPU includes system activity such as soft interrupts, which accounted for 12.7–12.8% of CPU time. The GPU measurements use AMD's DRM encode-engine time counters and count each DRM client once. [Linux DRM client usage statistics](https://docs.kernel.org/6.15/gpu/drm-usage-stats.html)
 
 ## Uninstall
 
