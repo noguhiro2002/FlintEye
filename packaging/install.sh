@@ -283,8 +283,11 @@ elif [ "$user_install" = 1 ]; then
     fail 'The bundled app could not run. Check that the required Linux runtime libraries are installed.'
   fi
   [ "$bundled_release" = "$version" ] || fail 'The package contains a different FlintEye release.'
-  if ! "$bundle/_internal/bin/ffmpeg" -version >/dev/null; then
-    fail 'The bundled FFmpeg could not run. Check the runtime libraries, including libva2 and libva-drm2 on Debian/Ubuntu or libva on RPM systems.'
+  # Match the frozen app's library path so the CPU encoder can use the
+  # bundled libraries on machines without host VA-API driver packages.
+  if ! LD_LIBRARY_PATH="$bundle/_internal${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+      "$bundle/_internal/bin/ffmpeg" -version >/dev/null; then
+    fail 'The bundled FFmpeg could not run. Check that the required Linux runtime libraries are installed.'
   fi
   printf '%s\n' "$version" > "$bundle/.flinteye-user-install"
   check_user_destination

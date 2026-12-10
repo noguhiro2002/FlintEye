@@ -48,7 +48,9 @@ class DownloadStagingTests(unittest.TestCase):
                     'hdiutil': '[ "$1" != attach ] || { touch "$FLINTEYE_QA_CAPTURE"; exit 71; }',
                     'dpkg-deb': ('mkdir -p "$3/opt/flinteye/_internal/bin"\n'
                                  'printf "#!/bin/sh\\nprintf \'%%s\\\\n\' \\"\\$FLINTEYE_QA_RELEASE\\"\\n" > "$3/opt/flinteye/FlintEye"\n'
-                                 'printf "#!/bin/sh\\nexit 0\\n" > "$3/opt/flinteye/_internal/bin/ffmpeg"\n'
+                                 'cat > "$3/opt/flinteye/_internal/bin/ffmpeg" <<\'FFMPEG\'\n'
+                                 '#!/bin/sh\ncase "$LD_LIBRARY_PATH" in */_internal*) exit 0;; *) exit 1;; esac\n'
+                                 'FFMPEG\n'
                                  'chmod +x "$3/opt/flinteye/FlintEye" "$3/opt/flinteye/_internal/bin/ffmpeg"\ntouch "$FLINTEYE_QA_CAPTURE"'),
                     'curl': '''out='' head=0
 while [ "$#" -gt 1 ]; do
