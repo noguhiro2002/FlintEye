@@ -371,6 +371,9 @@ jobs:
         env:
           TARGET_ARCH: ${{ matrix.arch }}
         run: |
+          # Source lifecycle tests run the extracted media tools outside the bundled loader.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libva2 libva-drm2
           python -m pip install httpx==0.28.1
           npm --prefix frontend ci
           npm --prefix frontend run build
