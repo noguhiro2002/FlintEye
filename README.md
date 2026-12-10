@@ -2,7 +2,7 @@
 
 **FlintEye is under active development. This is a development preview, not a stable release. Use development previews for testing.**
 
-The current development preview is **1.2.0-preview.11**. Install it with the Quick Install commands below. On macOS, follow the first-launch approval instructions. The [development preview validation checklist](docs/RELEASE_CHECKLIST_1_2_0.md) records completed automated checks and remaining real-device tests.
+The latest published development preview is **1.2.0-preview.11**. Install it with the Quick Install commands below. On macOS, follow the first-launch approval instructions. The [development preview validation checklist](docs/RELEASE_CHECKLIST_1_2_0.md) records completed automated checks and remaining real-device tests.
 
 [Known issues](docs/KNOWN_ISSUES.md) · [Report a bug](https://github.com/noguhiro2002/FlintEye/issues) · [Questions and ideas](https://github.com/noguhiro2002/FlintEye/discussions)
 
@@ -162,6 +162,25 @@ In **Settings → Cameras**, choose an encoder for each USB camera. In **Setting
 | macOS Intel and Apple silicon | VideoToolbox |
 
 The packages include the software H.264 encoder `libx264`. The hardware choices depend on the drivers and devices usable by the account that runs FlintEye. Install GPU drivers through the operating system or GPU vendor. For an existing Linux `--user` installation, check the package's runtime library requirements before upgrading. [Linux runtime dependencies](packaging/nfpm.yaml)
+
+
+#### Linux encoder benchmark
+
+The Preview 12 DEB was installed with `install.sh --user` and run as a regular user on December 10, 2026. The test used Ubuntu 24.04 userspace with Linux 7.0.0-43, eight logical CPUs assigned to the Linux guest, an AMD Ryzen 7 8845HS with Radeon 780M, and Mesa 25.2.8. One physical Vimicro Venus USB 2.0 camera and one local 1280×720 H.264 RTSP fixture at 15 fps supplied video to a single FlintEye instance. The IP stream used `copy`. Both camera streams recorded, and RTSP readers consumed the USB and Multiview outputs.
+
+Both encoder configurations used 2 Mbps for USB and 4 Mbps for one 1920×1080 Multiview output at 15 fps. Each configuration used zero B-frames. The software configuration used the bundled `libx264` with the `veryfast` preset. Each row compares `libx264 (CPU)` → `h264_vaapi (GPU)` for both publishers, using the median of three 12-second steady-state samples per encoder.
+
+| USB capture mode | Linux CPU | FlintEye CPU | USB CPU | Multiview CPU | GPU video encode | Delivered USB fps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 640×480 at 15 fps (MJPEG) | 31.9% → 17.9% | 18.6% → 4.4% | 3.5% → 0.2% | 13.1% → 1.9% | 0.0% → 8.0% | 15.1 → 15.2 |
+| 640×480 at 30 fps (MJPEG) | 32.2% → 17.7% | 19.2% → 4.2% | 5.0% → 0.4% | 12.2% → 2.0% | 0.0% → 7.4% | 29.6 → 30.0 |
+| 1280×720 at 15 fps (MJPEG) | 32.9% → 19.1% | 19.5% → 5.1% | 6.5% → 0.5% | 11.1% → 2.3% | 0.0% → 9.4% | 15.0 → 15.0 |
+| 1600×1200 at 15 fps (MJPEG) | 38.6% → 19.0% | 25.5% → 5.5% | 11.3% → 0.5% | 12.1% → 2.4% | 0.0% → 11.8% | 15.0 → 15.0 |
+| 800×600 at 20 fps (YUYV422) | 30.5% → 18.4% | 17.3% → 4.9% | 4.9% → 0.5% | 10.7% → 1.9% | 0.0% → 9.1% | 20.0 → 20.1 |
+
+FlintEye's CPU usage fell by **71.8–78.5%** across these inputs. Multiview delivered **15.0–15.2 fps** across the ten configurations. With VA-API, the two publishers used **7.4–11.8%** of the GPU video encode engine's time.
+
+CPU percentages are normalized to all eight logical CPUs. Linux CPU includes system work such as soft interrupts, which accounted for 12.7–12.8% of CPU time in these samples. FlintEye CPU covers the app and its media and recording processes. The GPU column uses AMD's DRM encode-engine time counters and counts each DRM client once. [Linux DRM client usage statistics](https://docs.kernel.org/6.15/gpu/drm-usage-stats.html)
 
 ## Uninstall
 
