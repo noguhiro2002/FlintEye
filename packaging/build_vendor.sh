@@ -106,8 +106,9 @@ case "$host_os" in
     extra+=(--enable-securetransport --enable-videotoolbox --enable-audiotoolbox --enable-avfoundation)
     ;;
   MINGW*|MSYS*|CYGWIN*)
+    # The optional WinRT screen filter picks up FFmpeg's VERSION as libc++ <version> on Windows.
     extra+=(--enable-schannel --enable-d3d11va --enable-mediafoundation
-      --enable-ffnvcodec --enable-nvenc --extra-ldflags=-static)
+      --enable-ffnvcodec --enable-nvenc --disable-filter=gfxcapture --extra-ldflags=-static)
     if [ "${MSYSTEM:-}" = CLANGARM64 ]; then
       extra+=(--arch=aarch64 --target-os=mingw32 --cc=clang --cxx=clang++ --disable-asm)
     fi
