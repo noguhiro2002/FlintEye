@@ -214,7 +214,8 @@ def browser_check(url: str, profile: Path, output: Path, release: str, commit: s
     if preview_9: command += ['--preview-9']
     log_path = output/'browser.log'
     with log_path.open('w', encoding='utf-8') as log:
-        completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=420)
+        # Playwright still has to archive the trace and finish the video after its checks pass.
+        completed = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, timeout=600)
     if completed.returncode:
         raise AssertionError(f'Installed browser checks failed (exit {completed.returncode}):\n'
                              + log_path.read_text(encoding='utf-8', errors='replace')[-2500:])
