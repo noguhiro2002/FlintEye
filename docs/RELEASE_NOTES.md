@@ -6,9 +6,13 @@ Application version: `@VERSION@` · Source commit: `@COMMIT@` · Build run: `@RU
 
 @VALIDATION@
 
-## Linux USB camera recovery in Preview 11
+In CI, 28 of 36 installation lifecycle cases passed all stages. Eight macOS cases require first-launch approval and manual verification of API and browser operation, quit, and reinstall with settings retained. See `QA-RESULTS.json` for individual results.
 
-A retained USB capture mode could leave a detected camera blank in Live View. Linux camera workers now retry an unsupported saved mode on the same device. In **Settings → Basic → Cameras**, choose **Apply Device** to save the reviewed mode and stable device path. A malformed width, height or frame rate in one camera no longer prevents scanning the others.
+## USB and Multiview can use hardware H.264 encoders
+
+In **Settings → Cameras**, choose a video encoder for each USB camera. In **Settings → Multiview**, choose the encoder for the combined stream. FlintEye lists encoders that pass a short test on the current machine. Choose **Auto** to let FlintEye select a compatible encoder. The software encoder `libx264` remains available.
+
+In the Linux benchmark, switching the USB and Multiview streams from `libx264` to VA-API reduced FlintEye CPU usage from 25.5% to 5.5% at a USB input of 1600×1200 and 15 fps. Hardware encoder availability depends on the device and drivers. [Supported encoders and benchmark setup](https://github.com/noguhiro2002/FlintEye/blob/@COMMIT@/README.md#video-encoders-in-preview-12)
 
 ## Downloads
 
@@ -31,18 +35,18 @@ The archives include English/Japanese installation and acceptance guides, the ex
 
 Use `ghcr.io/noguhiro2002/flinteye:@IMAGE_VERSION@` for `linux/amd64` or `linux/arm64`. Public images allow anonymous pulls; private testing requires authorized GHCR login. Preview images have no container `latest` tag. Use the attached `compose.yaml` and the Docker guide in `documentation.zip`.
 
-## Changes in this version
+<a id="changes-in-this-version"></a>
+## Earlier previews
 
+Settings paths below reflect each earlier preview. [User guide](USER_GUIDE.md)
+
+- Preview 11 fixed blank Linux USB video caused by a retained capture mode. Linux camera workers retry an unsupported saved mode on the same device. In **Settings → Basic → Cameras**, choose **Apply Device** to save the reviewed mode and stable device path. A malformed width, height or frame rate in one camera no longer prevents scanning the others.
 - Settings opens in **Basic** for cameras, recording, Multiview and access. **Advanced** holds detailed options and shares the same unsaved changes. The theme menu offers System, Light and Dark. Reopen Getting started from **Information** after the first run. [Illustrated first-run guide (Japanese)](PREVIEW_10_FIRST_RUN.ja.md)
 - LAN and VPN setup shows when a restart is pending and displays the active HTTPS address once it is ready. The connection guide covers installing the FlintEye CA on viewing devices and connecting through Tailscale. [LAN and VPN guide](LAN_ACCESS.md)
 - On Linux, USB discovery identifies capture devices and explains when access is denied, a device is busy or no capture modes are available. Reassign a replacement device while keeping the saved camera and its recording history.
 - Live video and controls are easier to reach on narrow screens. Recording filters collapse on phones, long names wrap, and playback controls fit in landscape. Multiview includes a font for Japanese camera labels.
 - Saved event recordings play while the loop recording index is being updated.
 - The Linux quick-install command downloads and runs the pinned installer for the current user. The Actions checks and the local verification command share the same test definitions. [Installation guide](INSTALL.md) [Test inventory](testing/CI_ACCEPTANCE.md)
-
-## Earlier previews
-
-The paths below describe the corresponding earlier previews. For current settings locations, use the [Preview 10 user guide](USER_GUIDE.md).
 
 - Multiview uses the same sources for its video and camera list. Automatic layouts place two cameras side by side. Set positions for the live and recorded composite in **Settings → Multiview → Camera layout**.
 - Live audio waits for the camera stream to publish an audio track and keeps the main video available. ONVIF checks candidate endpoints and reports connection, trust and authentication failures.

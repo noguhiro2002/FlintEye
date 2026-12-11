@@ -7,11 +7,15 @@ Application version: `@VERSION@` · Source commit: `@COMMIT@` · Build run: `@RU
 
 @VALIDATION@
 
+CI のインストール検証では、36件中28件が全工程を通過しました。残る macOS の8件は初回起動時に OS の承認が必要でした。承認後の API と画面の操作、終了、設定を引き継ぐ再インストールは手動で確認します。各試験の結果は `QA-RESULTS.json` に記載しています。
+
+## USB カメラと Multiview でハードウェアエンコードを使えます
+
+**Settings → Cameras** で USB カメラごとに、**Settings → Multiview** で合成映像のエンコーダーを選べます。候補には、その端末で短い動作テストに通ったエンコーダーが並びます。**Auto** では FlintEye が自動で選びます。CPU で動く `libx264` も使えます。
+
+Linux では、USB 入力を 1600×1200、15 fps に固定して CPU 使用率を計測しました。USB カメラと Multiview のエンコーダーを `libx264` から VA-API に切り替えると、FlintEye の CPU 使用率が 25.5% から 5.5% に下がりました。使えるハードウェアエンコーダーは機器とドライバーによって異なります。[対応エンコーダーと計測条件（英語）](https://github.com/noguhiro2002/FlintEye/blob/@COMMIT@/README.md#video-encoders-in-preview-12)
+
 <a id="downloads"></a>
-## Preview 11 の Linux USB カメラ修正
-
-以前の撮影モードが残り、検出済みのカメラが Live View に映らない問題を修正しました。撮影に失敗した場合は同じカメラが報告したモードで再試行します。**Settings → Basic → Cameras** の **Apply Device** で撮影モードを保存できます。設定値に誤りがあるカメラが含まれていても、USB 一覧を表示できます。
-
 ## ダウンロード
 
 このリリースの「アセット」から、お使いのシステム用のインストーラーをダウンロードしてください：
@@ -35,18 +39,17 @@ Windows パッケージには発行元の署名がありません。macOS アプ
 `linux/amd64`または`linux/arm64`には`ghcr.io/noguhiro2002/flinteye:@IMAGE_VERSION@`を使用してください。公開イメージは匿名でのプルを許可していますが、プライベートテストには認証されたGHCRログインが必要です。プレビューイメージにはコンテナの`latest`タグはありません。添付の`compose.yaml`と、`documentation.zip`のDockerガイドを使用してください。
 
 <a id="changes-in-this-version"></a>
-## このバージョンの変更点
+## 以前のプレビューでの変更
 
+以下の設定の場所は、各プレビュー当時のものです。[ユーザーガイド](USER_GUIDE.ja.md)
+
+- Preview 11 では、以前の撮影モードが残り、検出済みの USB カメラが Linux の Live View に映らない問題を修正しました。撮影に失敗した場合は同じカメラが報告したモードで再試行します。**Settings → Basic → Cameras** の **Apply Device** で撮影モードを保存できます。設定値に誤りがあるカメラが含まれていても、USB 一覧を表示できます。
 - Settings は **Basic** から開き、カメラ、録画、Multiview、接続の設定を表示します。詳しい設定は **Advanced** にあり、タブを切り替えても編集中の値を引き継ぎます。画面右上でシステム設定に合わせる、ライト、ダークを選べます。初回案内は **Information** から開き直せます。[画像付きの初回手順](PREVIEW_10_FIRST_RUN.ja.md)
 - LAN/VPN の設定を保存すると再起動待ちと表示し、接続できる状態になってから HTTPS アドレスを表示します。閲覧端末への証明書の登録方法と Tailscale からの接続手順を接続ガイドにまとめました。[LAN/VPN 接続ガイド](LAN_ACCESS.ja.md)
 - Linux の USB 検出では撮影用デバイスを表示し、アクセス権がない、使用中、撮影モードが取得できないといった状態も確認できます。カメラを交換するときは、登録済みのカメラと録画履歴を引き継げます。
 - スマートフォンや小さい画面で、ライブ映像と操作ボタンへ移動しやすくしました。録画フィルターは折りたたんで表示し、長い名前は折り返します。横向きでも録画プレーヤーを操作できます。Multiview は日本語のカメラ名を映像に表示できます。
 - ループ録画の台帳を更新中でも、保存済みのイベント録画を再生できます。
 - Linux のクイックインストールは、公開版を指定したコマンド1行でユーザーアカウントに導入できます。GitHub Actions とプッシュ前の検証は同じテスト定義を使います。[インストール手順](INSTALL.ja.md) [テスト項目](testing/CI_ACCEPTANCE.md)
-
-## 以前のプレビューでの変更
-
-以下の設定の場所は、各プレビュー当時のものです。現在の操作場所は [Preview 10 のユーザーガイド](USER_GUIDE.ja.md)を参照してください。
 
 - Multiview の映像と入力一覧が同じ配置を使うようにしました。自動配置では2台を横に並べ、**Settings → Multiview → Camera layout** では録画にも使う配置を指定できます。
 - IP カメラの音声を使う場合、入力の準備を待ってから音声処理を起動します。ONVIF PTZ は検出候補を確認し、応答や認証に問題があるときは画面に案内を出します。
