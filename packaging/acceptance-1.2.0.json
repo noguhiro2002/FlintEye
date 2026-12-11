@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "commit": "39a44fb5a4ad31032c742e71ec81e8f19466cb66",
+  "commit": "74168030760002ee9e7bfa584754e30d3a467b23",
   "cases": {
     "windows-owner-startup": {
       "status": "pending",
@@ -24,7 +24,7 @@
     },
     "physical-cameras-and-long-run": {
       "status": "pending",
-      "evidence": "On Ubuntu 26.04.1 x86_64, a user install upgraded from public Preview 10 to the Linux amd64 DEB from the selected GitHub build. Two physical cameras played in Chromium after restart, automatic recovery and explicit reapplication. Both original recordings retained their download hashes. See docs/testing/PREVIEW_11_USB.ja.md. Long-run and additional platforms remain pending."
+      "evidence": "The development Preview 12 Linux amd64 DEB encoder benchmark used a physical USB camera and one local RTSP test stream. See the Linux encoder benchmark in README.md. Long-run and additional-device acceptance remain pending."
     },
     "linux-native-and-docker": {
       "status": "pending",
@@ -36,7 +36,7 @@
     },
     "all-native-architectures": {
       "status": "passed",
-      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916 built all eight installers and both container architectures from 39a44fb5a4ad31032c742e71ec81e8f19466cb66. 28 of 36 lifecycle cases passed all stages. 8 macOS cases require first-launch approval."
+      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/48829964788 built all eight installers and both container architectures from 74168030760002ee9e7bfa584754e30d3a467b23. QA-RESULTS.json records 28 of 36 lifecycle cases passing all stages and 8 macOS cases requiring first-launch approval."
     }
   }
 }
