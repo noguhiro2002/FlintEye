@@ -18,6 +18,8 @@ overrides:
       - libxrender1
       - libxft2
       - libxss1
+      - libva2
+      - libva-drm2
       - fonts-dejavu-core
       - alsa-utils
   rpm:
@@ -31,6 +33,7 @@ overrides:
       - libXrender
       - libXft
       - libXScrnSaver
+      - libva
       - dejavu-sans-fonts
       - alsa-utils
 contents:

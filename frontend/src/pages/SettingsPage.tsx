@@ -1,4 +1,5 @@
 import { CameraAudioSettings } from "../components/CameraAudioSettings";
+import { VideoEncoderSelect } from "../components/VideoEncoderSelect";
 import { EventRecordingOptions } from "../components/EventRecordings";
 import { StartupSettings } from "../components/StartupSettings";
 import { NetworkAccess } from '../components/NetworkAccess';
@@ -31,6 +32,17 @@ import { SettingsHelp } from "../components/SettingsHelp";
 import type { SettingsSection, SettingsTarget, SettingsTier } from "../settingsNavigation";
 
 type ConfiguredCamera = NonNullable<RuntimeConfigResponse["cameras"]>[number];
+const EMPTY_CAMERAS: ConfiguredCamera[] = [];
+
+function uvcEncoder(camera: ConfiguredCamera): string {
+  const args = camera.uvc?.extra_args ?? [];
+  let encoder = camera.uvc?.env?.ENCODER || "auto";
+  for (const [index, argument] of args.entries()) {
+    if (argument === "--encoder" && args[index + 1]) encoder = args[index + 1];
+    if (argument.startsWith("--encoder=")) encoder = argument.slice("--encoder=".length);
+  }
+  return encoder || "auto";
+}
 
 interface SettingsPageProps {
   api: ApiClient;
@@ -606,8 +618,8 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
   const [focusAnchor, setFocusAnchor] = useState(target?.anchor);
   const availableSections = SETTINGS_NAV_ITEMS.filter(item => tier === "advanced" || item.basic);
   const [settingsSearch, setSettingsSearch] = useState("");
-  const [cameras, setCameras] = useState<ConfiguredCamera[]>([]);
   const [runtime, setRuntime] = useState<RuntimeConfigResponse>(DEFAULT_RUNTIME);
+  const cameras = runtime.cameras ?? EMPTY_CAMERAS;
   const [runtimeJsonText, setRuntimeJsonText] = useState("");
   const [savedJsonText, setSavedJsonText] = useState("");
   const [savedRuntimeText, setSavedRuntimeText] = useState("");
@@ -640,6 +652,7 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
   const [suggestHeight, setSuggestHeight] = useState(720);
   const [suggestFps, setSuggestFps] = useState(30);
   const [suggestBitrate, setSuggestBitrate] = useState("");
+  const [newUvcEncoder, setNewUvcEncoder] = useState("auto");
   const [selectedModeKey, setSelectedModeKey] = useState("");
   const [suggestEnabled, setSuggestEnabled] = useState(true);
   const [suggestion, setSuggestion] = useState<UvcSuggestion | null>(null);
@@ -901,6 +914,7 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
   ): void => {
     setSelectedDeviceId(deviceId);
     setReplacementId("");
+    setNewUvcEncoder("auto");
     const device = nextDevices.find((item) => item.device_id === deviceId) ?? null;
     if (!device) {
       setSuggestBitrate("");
@@ -1129,7 +1143,6 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
       setSavedRuntimeText(JSON.stringify(mergedRuntime));
       setSavedRuntimeSnapshot(mergedRuntime);
 
-      setCameras(configuredCameras);
       setMultiviewStatus(multiviewStatusRes);
       setUvcDevices(uvcRes.items);
       setUvcWarning(uvcRes.warning ?? "");
@@ -1276,12 +1289,30 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
         fps: suggestFps,
         input_format: selectedModeOptions.find((mode) => mode.key === selectedModeKey)?.inputFormat,
         bitrate: suggestBitrate,
+        ...(selectedMatchedCamera ? {} : { encoder: newUvcEncoder }),
       });
       setNotice(replacement ? "Saved USB camera reconnected." : "UVC device applied.");
       await loadAll(true);
     } catch (e) {
       saveError(e, "Failed to apply UVC device");
     } finally { setLoading(false); }
+  };
+
+  const setManagedUvcEncoder = (cameraId: string, encoder: string): void => {
+    setRuntime(previous => ({
+      ...previous,
+      cameras: previous.cameras?.map(camera => {
+        if (camera.id !== cameraId) return camera;
+        // An explicit Settings choice supersedes the old encoder flag in Advanced JSON.
+        const args = camera.uvc?.extra_args ?? [];
+        const extra_args = args.filter((argument, index) => argument !== "--encoder"
+          && !argument.startsWith("--encoder=") && args[index - 1] !== "--encoder");
+        return {
+          ...camera,
+          uvc: { profile: camera.uvc?.profile ?? camera.id, extra_args, env: { ...camera.uvc?.env, ENCODER: encoder } },
+        };
+      }),
+    }));
   };
 
   const onAddIpDraft = (): void => {
@@ -2841,24 +2872,15 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
                   <option value="low">low</option>
                 </select>
               </label>
-              <label data-setting-level="advanced">
-                Encoder
-                <input
-                  value={runtime.multiview?.quality?.encoder ?? "auto"}
-                  onChange={(e) =>
-                    setRuntime((prev) => ({
-                      ...prev,
-                      multiview: {
-                        ...(prev.multiview ?? {}),
-                        quality: {
-                          ...(prev.multiview?.quality ?? {}),
-                          encoder: e.target.value,
-                        },
-                      },
-                    }))
-                  }
-                />
-              </label>
+              {mode === "multiview" && configReady && <VideoEncoderSelect
+                api={api} target="multiview" label="Multiview encoder"
+                width={runtime.multiview?.layout?.canvas_width} height={runtime.multiview?.layout?.canvas_height}
+                value={runtime.multiview?.quality?.encoder ?? "auto"}
+                onChange={encoder => setRuntime(previous => ({
+                  ...previous,
+                  multiview: { ...previous.multiview, quality: { ...previous.multiview?.quality, encoder } },
+                }))}
+              />}
               <label data-setting-level="advanced">
                 Latency Preset
                 <select
@@ -3206,6 +3228,7 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
                       <th>Status</th>
                       <th>Camera</th>
                       <th>Stored Device</th>
+                      <th>Encoder</th>
                       <th>Actions</th>
                     </tr>
                   </thead>
@@ -3226,6 +3249,13 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
                         </td>
                         <td data-label="Stored Device">
                           <code>{camera.uvc?.env?.DEVICE ?? "(unknown)"}</code>
+                        </td>
+                        <td data-label="Encoder">
+                          {mode === "cameras" && configReady && <VideoEncoderSelect
+                            api={api} target="uvc" cameraId={camera.id} label={`${getCameraLabel(camera)} encoder`}
+                            value={uvcEncoder(camera)}
+                            onChange={encoder => setManagedUvcEncoder(camera.id, encoder)}
+                          />}
                         </td>
                         <td data-label="Actions">
                           <div className="button-row wrap">
@@ -3439,6 +3469,12 @@ export function SettingsPage({ api: sharedApi, target, onUiConfigChanged, onDirt
                     </label>
                   </>
                 )}
+                {mode === "cameras" && configReady && selectedDevice && !selectedMatchedCamera
+                  && !replacementId && !selectedDeviceBlocked && <VideoEncoderSelect
+                    api={api} target="uvc" label="USB camera encoder"
+                    width={suggestWidth} height={suggestHeight}
+                    value={newUvcEncoder} onChange={setNewUvcEncoder}
+                  />}
                 <label data-setting-level="advanced">
                   Bitrate
                   <input

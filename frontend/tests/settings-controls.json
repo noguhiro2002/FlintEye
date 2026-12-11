@@ -19,7 +19,8 @@
     "iphone-trust": {"type": "browser-fixture", "evidence": "frontend/tests/setup.mjs", "scope": "Verify certificate export after activation and the device trust link on the server"},
     "preview10-settings": {"type": "browser-fixture", "evidence": "frontend/tests/preview10.mjs", "scope": "Basic and Advanced, retained values, search, and mobile Settings"},
     "preview10-usb": {"type": "browser-fixture", "evidence": "frontend/tests/preview10.mjs", "scope": "USB permission state and confirmed replacement of a saved camera. Device capability and retained IDs are also checked by the backend suite."},
-    "preview10-lan": {"type": "browser-fixture", "evidence": "frontend/tests/preview10.mjs", "scope": "Restart pending, verified active address and direct access from initial setup"}
+    "preview10-lan": {"type": "browser-fixture", "evidence": "frontend/tests/preview10.mjs", "scope": "Restart pending, verified active address and direct access from initial setup"},
+    "preview12-encoders": {"type": "browser-fixture", "evidence": "frontend/tests/preview10.mjs", "scope": "USB and Multiview encoder options, refresh, active state and saved selections"}
   },
   "controls": [
     {"id": "event-recording/button/Replace event token#1", "file": "components/EventRecordings.tsx", "section": "event-recording", "kind": "button", "name": "Replace event token", "limits": [["type", "button"], ["disabled", "{busy}"]], "choices": [], "variants": [], "cases": ["event-recording", "config"]},
@@ -121,7 +122,6 @@
     {"id": "multiview/input/Buffer capacity (sec)#1", "file": "pages/SettingsPage.tsx", "section": "multiview", "kind": "input", "name": "Buffer capacity (sec)", "limits": [["type", "number"], ["min", "{1}"], ["max", "{120}"], ["step", "{0.5}"]], "choices": [], "variants": [], "cases": ["form", "installed"]},
     {"id": "multiview/input/Buffer Size#1", "file": "pages/SettingsPage.tsx", "section": "multiview", "kind": "input", "name": "Buffer Size", "limits": [], "choices": [], "variants": [], "cases": ["form", "installed"]},
     {"id": "multiview/input/Enable synchronized raw composition#1", "file": "pages/SettingsPage.tsx", "section": "multiview", "kind": "input", "name": "Enable synchronized raw composition", "limits": [["type", "checkbox"]], "choices": [], "variants": [], "cases": ["form", "installed"]},
-    {"id": "multiview/input/Encoder#1", "file": "pages/SettingsPage.tsx", "section": "multiview", "kind": "input", "name": "Encoder", "limits": [], "choices": [], "variants": [], "cases": ["form", "installed"]},
     {"id": "multiview/input/Fall back to the public primary path#1", "file": "pages/SettingsPage.tsx", "section": "multiview", "kind": "input", "name": "Fall back to the public primary path", "limits": [["type", "checkbox"]], "choices": [], "variants": [], "cases": ["form", "installed"]},
     {"id": "multiview/input/FPS#1", "file": "pages/SettingsPage.tsx", "section": "multiview", "kind": "input", "name": "FPS", "limits": [["type", "number"], ["min", "{1}"], ["max", "{120}"]], "choices": [], "variants": [], "cases": ["form", "installed"]},
     {"id": "multiview/input/Grid Columns#1", "file": "pages/SettingsPage.tsx", "section": "multiview", "kind": "input", "name": "Grid Columns", "limits": [["type", "number"], ["min", "{2}"], ["max", "{8}"]], "choices": [], "variants": [], "cases": ["form", "installed"]},
@@ -241,6 +241,8 @@
     {"id": "settings/button/Advanced#1", "file": "pages/SettingsPage.tsx", "section": "settings", "kind": "button", "name": "Advanced", "limits": [["type", "button"]], "choices": [], "variants": [], "cases": ["preview10-settings", "drafts"]},
     {"id": "settings/button/Basic#1", "file": "pages/SettingsPage.tsx", "section": "settings", "kind": "button", "name": "Basic", "limits": [["type", "button"]], "choices": [], "variants": [], "cases": ["preview10-settings", "drafts"]},
     {"id": "settings/select/Settings category#1", "file": "pages/SettingsPage.tsx", "section": "settings", "kind": "select", "name": "Settings category", "limits": [], "choices": [["{item.key}", false]], "variants": [], "cases": ["browser-layout", "preview10-settings"]},
-    {"id": "settings/summary/Pending changes#1", "file": "pages/SettingsPage.tsx", "section": "settings", "kind": "summary", "name": "Pending changes", "limits": [], "choices": [], "variants": [], "cases": ["drafts", "navigation"]}
+    {"id": "settings/summary/Pending changes#1", "file": "pages/SettingsPage.tsx", "section": "settings", "kind": "summary", "name": "Pending changes", "limits": [], "choices": [], "variants": [], "cases": ["drafts", "navigation"]},
+    {"id": "video-encoder/button/{`Refresh ${label.toLowerCase()} options`}#1", "file": "components/VideoEncoderSelect.tsx", "section": "video-encoder", "kind": "button", "name": "{`Refresh ${label.toLowerCase()} options`}", "limits": [["type", "button"], ["disabled", "{!result && !error}"]], "choices": [], "variants": [], "cases": ["preview12-encoders"]},
+    {"id": "video-encoder/select/{value}#1", "file": "components/VideoEncoderSelect.tsx", "section": "video-encoder", "kind": "select", "name": "{value}", "limits": [], "choices": [["auto", false], ["{value}", false], ["{item.name}", false]], "variants": [], "cases": ["preview12-encoders", "form"]}
   ]
 }

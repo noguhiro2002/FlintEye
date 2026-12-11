@@ -107,6 +107,10 @@ async function scenario(options, test) {
       case '/api/v1/cameras':
       case '/api/v1/viewer/cameras': json = {items: cameras}; break;
       case '/api/v1/uvc/devices': json = {items: usbDevices}; break;
+      case '/api/v1/encoders':
+        json = {items: [{name: 'libx264', kind: 'cpu'}, {name: 'h264_vaapi', kind: 'gpu'}],
+          active: url.searchParams.get('camera_id') === 'retained-usb' ? {'saved-usb-stream': 'libx264'} : {}};
+        break;
       case '/api/v1/uvc/devices/usb-ready/apply':
         bindings.push(route.request().postDataJSON());
         json = {ok: true}; break;
@@ -217,6 +221,17 @@ try {
     assert.equal(await level.getByRole('button', {name: 'Basic', exact: true}).getAttribute('aria-pressed'), 'true');
     assert.equal(await page.getByRole('textbox', {name: 'MediaMTX Path', exact: true}).count(), 0);
     const usb = page.locator('.settings-section-cameras').filter({has: page.getByRole('heading', {name: 'UVC Camera Discovery'})});
+    const retainedEncoder = usb.getByRole('combobox', {name: 'Retained USB encoder'});
+    await retainedEncoder.locator('option', {hasText: 'h264_vaapi (GPU)'}).waitFor({state: 'attached'});
+    assert.deepEqual(await retainedEncoder.locator('option').allTextContents(), ['Auto', 'libx264 (CPU)', 'h264_vaapi (GPU)']);
+    await usb.getByText('Active encoder: libx264', {exact: true}).waitFor();
+    const encoderRefresh = page.waitForRequest(request => {
+      const url = new URL(request.url());
+      return url.pathname === '/api/v1/encoders' && url.searchParams.get('refresh') === 'true';
+    });
+    await usb.getByRole('button', {name: 'Refresh retained usb encoder options'}).click();
+    await encoderRefresh;
+
     await usb.getByRole('button', {name: /^Blocked USB/}).click();
     assert(await usb.getByRole('button', {name: 'Apply Device', exact: true}).isDisabled());
     await usb.getByRole('button', {name: /^Replacement USB/}).click();
@@ -237,14 +252,20 @@ try {
     await chooseSettingsCategory(page, 'Multiview', {advanced: false});
     assert.equal(await page.getByRole('combobox', {name: /^Source Mode/}).count(), 0);
     await page.getByLabel('Layout preset').selectOption({label: '2 × 1'});
+    await page.getByRole('combobox', {name: 'Multiview encoder'}).selectOption('h264_vaapi');
     await page.getByRole('button', {name: 'Save changes', exact: true}).click();
     await page.getByText('All changes saved', {exact: true}).waitFor();
     assert.equal(patches.at(-1).logging.level, 'ERROR');
     assert.equal(patches.at(-1).multiview.layout.canvas_width, 1280);
+    assert.equal(patches.at(-1).multiview.quality.encoder, 'h264_vaapi');
     assert.deepEqual(patches.at(-1).multiview.layout.source_slots, [['one', 'two'], ['three', null]]);
     await chooseSettingsCategory(page, 'Multiview');
     assert.equal(await page.getByRole('combobox', {name: /^Source Mode/}).inputValue(), 'env');
     await chooseSettingsCategory(page, 'Cameras', {advanced: false});
+    await retainedEncoder.selectOption('h264_vaapi');
+    await page.getByRole('button', {name: 'Save changes', exact: true}).click();
+    await page.getByText('All changes saved', {exact: true}).waitFor();
+    assert.equal(patches.at(-1).cameras.find(camera => camera.id === 'retained-usb').uvc.env.ENCODER, 'h264_vaapi');
     await page.getByRole('button', {name: 'Add IP Camera'}).click();
     assert.equal(await page.locator('.ip-camera-card:visible').count(), 1);
     await page.waitForFunction(() => document.activeElement?.id === 'ip-name-ipcam1');

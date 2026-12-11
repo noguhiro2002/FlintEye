@@ -64,6 +64,11 @@ export interface AuthMeResponse {
   };
 }
 
+export interface VideoEncodersResponse {
+  items: { name: string; kind: "cpu" | "gpu" | "hardware" }[];
+  active: Record<string, string>;
+}
+
 export interface CameraUvcConfig {
   profile: string;
   env: Record<string, string>;

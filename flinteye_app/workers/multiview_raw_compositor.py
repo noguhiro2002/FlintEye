@@ -34,19 +34,26 @@ from flinteye_app.workers.multiview_buffer_to_rtsp import (
     synchronized_target_at,
     terminate_process,
 )
+from flinteye_app.video_encoders import (
+    announce_encoder,
+    build_encoder_candidates,
+    encoder_device_args,
+    encoder_output_args,
+    encoder_process_environment,
+    encoder_upload_filter,
+    get_available_encoders,
+    publisher_encoder_devices,
+)
 from flinteye_app.workers.multiview_to_rtsp import (
     FFMPEG_DECODE_ERROR_PATTERNS,
     QUALITY_PRESETS,
     auto_default_font_path,
     build_auto_slots,
-    build_encoder_candidates,
     detect_input_stall_timeout_option,
     escape_drawtext_text,
     escape_filter_value,
-    get_available_encoders,
     join_rtsp_url,
     parse_slot_positions,
-    preferred_pix_fmt_for_encoder,
 )
 
 
@@ -129,14 +136,19 @@ def build_reader_command(args: argparse.Namespace, source: str, slot: Slot, labe
 
 def build_encoder_command(args: argparse.Namespace, view_index: int, encoder: str) -> list[str]:
     output_url = join_rtsp_url(args.output_rtsp_base_url, f"{args.output_prefix}_{view_index}")
+    device = getattr(args, "encoder_devices", {}).get(encoder)
     command = [
         args.ffmpeg_bin, "-hide_banner", "-loglevel", args.loglevel,
+        *encoder_device_args(encoder, device),
         "-f", "rawvideo", "-pixel_format", "rgb24",
         "-video_size", f"{args.canvas_width}x{args.canvas_height}",
         "-framerate", str(args.fps), "-i", "pipe:0",
-        "-an", "-pix_fmt", preferred_pix_fmt_for_encoder(encoder),
-        "-c:v", encoder, "-bf", str(args.bframes),
+        "-an",
     ]
+    upload = encoder_upload_filter(encoder)
+    if upload:
+        command += ["-vf", upload]
+    command += [*encoder_output_args(encoder), "-bf", str(args.bframes)]
     if encoder == "libx264":
         command += ["-preset", args.x264_preset, "-tune", "zerolatency"]
     elif encoder == "libx265":
@@ -270,11 +282,13 @@ class EncoderWorker:
     def _start_process(self) -> None:
         encoder = self.encoders[self.encoder_index]
         self.process = popen_background(
-            build_encoder_command(self.args, self.view_index, encoder), **background_process_options(),
+            build_encoder_command(self.args, self.view_index, encoder),
+            env=encoder_process_environment(encoder), **background_process_options(),
             stdin=subprocess.PIPE,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
+        announce_encoder(encoder, f"{self.args.output_prefix}_{self.view_index}")
         self.children.add(self.process)
         threading.Thread(target=self._stderr, args=(self.process.stderr,), daemon=True).start()
         with self.lock:
@@ -564,6 +578,9 @@ def run(args: argparse.Namespace) -> int:
 
     available = get_available_encoders(args.ffmpeg_bin)
     candidates = build_encoder_candidates(available, args.encoder)
+    args.encoder_devices = publisher_encoder_devices(
+        args.ffmpeg_bin, candidates, size=(args.canvas_width, args.canvas_height),
+    )
     encoder_workers = [
         EncoderWorker(
             args=args,

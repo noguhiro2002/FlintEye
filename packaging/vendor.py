@@ -200,6 +200,17 @@ def collect_notices() -> None:
 
 
 def finish() -> None:
+    nv_headers = VENDOR / 'src/nv-codec-headers'
+    if nv_headers.is_dir():
+        # The tarball places the license in the header instead of a separate file.
+        header = nv_headers / 'include/ffnvcodec/nvEncodeAPI.h'
+        notice = header.read_text(encoding='utf-8').partition('*/')[0] + '*/\n'
+        (nv_headers / 'LICENSE-nvEncodeAPI.txt').write_text(notice, encoding='utf-8')
+    amf_headers = VENDOR / 'src/amf-headers'
+    if amf_headers.is_dir():
+        item = LOCK['assets']['amf_license']
+        notice = fetch(item['url'], VENDOR / 'downloads' / item['filename'], item['sha256'])
+        shutil.copyfile(notice, amf_headers / 'LICENSE.txt')
     collect_notices()
     shutil.copy2(ROOT / 'packaging/vendor-lock.json', VENDOR / 'vendor-lock.json')
     ffmpeg = VENDOR / 'bin' / ('ffmpeg.exe' if os.name == 'nt' else 'ffmpeg')
@@ -211,6 +222,8 @@ def finish() -> None:
         'FlintEye native dependencies\n\n'
         'FFmpeg with libx264: GPL; see licenses/ffmpeg and licenses/x264.\n'
         'MediaMTX: MIT. FreeType and HarfBuzz retain their own licenses.\n'
+        'Platform builds may use the NVENC or AMF headers, libva or the oneVPL dispatcher.\n'
+        'See their notices in licenses/ and use the operating system to install GPU drivers.\n'
         'MediaMTX excludes its native Raspberry Pi CSI helper; see source modifications.\n'
         'Exact versions and source hashes: vendor-lock.json. Build configuration: ffmpeg-buildconf.txt.\n'
         'Corresponding sources, patches and build recipes accompany each release.\n'

@@ -16,6 +16,7 @@ import type {
   RuntimeConfigResponse,
   UvcDeviceItem,
   UvcDevicesResponse,
+  VideoEncodersResponse,
   ViewerInfoResponse,
   ViewerCameraItem,
 } from "../types";
@@ -330,6 +331,18 @@ export class ApiClient {
 
   restartControl(): Promise<unknown> {
     return this.request("/api/v1/control/restart", { method: "POST" });
+  }
+
+  getVideoEncoders(
+    target: "uvc" | "multiview",
+    options: { cameraId?: string; width?: number; height?: number; refresh: boolean },
+  ): Promise<VideoEncodersResponse> {
+    const query = new URLSearchParams({ target });
+    if (options.cameraId) query.set("camera_id", options.cameraId);
+    if (options.width) query.set("width", String(options.width));
+    if (options.height) query.set("height", String(options.height));
+    if (options.refresh) query.set("refresh", "true");
+    return this.request(`/api/v1/encoders?${query}`);
   }
 
   getUvcDevices(refresh = false): Promise<UvcDevicesResponse> {

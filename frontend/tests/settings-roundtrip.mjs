@@ -156,7 +156,7 @@ try {
     ['spinbutton', 'Sync / output FPS', 'sync_buffer.fps', 8],
     ['combobox', 'Late frame policy', 'sync_buffer.late_frame_policy', 'no_stream'],
     ['spinbutton', 'FPS', 'quality.fps', 8], ['combobox', 'Quality Preset', 'quality.quality_preset', 'low'],
-    ['textbox', 'Encoder', 'quality.encoder', 'libx264'], ['combobox', 'Latency Preset', 'latency_preset', 'normal'],
+    ['combobox', 'Multiview encoder', 'quality.encoder', 'libx264'], ['combobox', 'Latency Preset', 'latency_preset', 'normal'],
     ['spinbutton', 'Input Stall Timeout (sec)', 'input_stall_timeout_sec', 20],
     ['combobox', 'Input Stall Option', 'input_stall_timeout_option', 'rw_timeout'],
     ['checkbox', 'Monitor every Multiview input', 'input_healthcheck_enabled', true],

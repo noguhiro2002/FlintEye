@@ -35,12 +35,49 @@ if command -v cygpath >/dev/null; then
   export PKG_CONFIG="$(cygpath -m "$native_pkgconf")"
   "$native_pkgconf" --version
 fi
-"$pycmd" packaging/vendor.py fetch ffmpeg x264 freetype harfbuzz mediamtx
+host_os=$(uname -s)
+host_cpu=$(uname -m)
+sources=(ffmpeg x264 freetype harfbuzz mediamtx)
+case "$host_os" in
+  Linux|MINGW*|MSYS*|CYGWIN*)
+    sources+=(nv-codec-headers)
+    if [ "$host_cpu" = x86_64 ] && [ "${MSYSTEM:-}" != CLANGARM64 ]; then
+      sources+=(amf-headers libvpl)
+    fi
+    ;;
+esac
+if [ "$host_os" = Linux ]; then sources+=(libva); fi
+"$pycmd" packaging/vendor.py fetch "${sources[@]}"
 mkdir -p vendor/prefix vendor/build vendor/bin
 prefix="$PWD/vendor/prefix"
 if command -v cygpath >/dev/null; then prefix=$(cygpath -m "$prefix"); fi
 export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"
 jobs=${FLINTEYE_BUILD_JOBS:-4}
+if [ -d vendor/src/nv-codec-headers ]; then
+  make -C vendor/src/nv-codec-headers install PREFIX="$prefix" LIBDIR=lib
+fi
+if [ -d vendor/src/libva ]; then
+  # Compile against a baseline supported by Rocky 9 and Raspberry Pi OS Bookworm.
+  # Use the distro libva ABI at runtime so drivers remain managed by the OS.
+  meson setup vendor/build/libva vendor/src/libva --prefix="$prefix" --libdir=lib \
+    --buildtype=release -Dwith_x11=no -Dwith_glx=no -Dwith_wayland=no
+  meson compile -C vendor/build/libva -j "$jobs"
+  meson install -C vendor/build/libva
+fi
+if [ -d vendor/src/amf-headers ]; then
+  cp -R vendor/src/amf-headers/AMF "$prefix/include/"
+  case "$host_os" in
+    MINGW*|MSYS*|CYGWIN*)
+      patch -d vendor/src/libvpl -p1 < packaging/patches/libvpl-mingw.patch
+      ;;
+  esac
+  cmake -S vendor/src/libvpl -B vendor/build/libvpl -G Ninja \
+    -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTS=OFF -DBUILD_EXAMPLES=OFF -DINSTALL_EXAMPLES=OFF \
+    -DCXX_LIB=-lstdc++
+  cmake --build vendor/build/libvpl --parallel "$jobs"
+  cmake --install vendor/build/libvpl
+fi
 cmake -S vendor/src/freetype -B vendor/build/freetype -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX="$prefix" \
   -DCMAKE_POSITION_INDEPENDENT_CODE=ON -DFT_DISABLE_ZLIB=TRUE -DFT_DISABLE_BZIP2=TRUE \
@@ -64,22 +101,26 @@ make -j "$jobs"
 make install
 cd ../ffmpeg
 extra=()
-case "$(uname -s)" in
+case "$host_os" in
   Darwin)
     extra+=(--enable-securetransport --enable-videotoolbox --enable-audiotoolbox --enable-avfoundation)
     ;;
   MINGW*|MSYS*|CYGWIN*)
-    extra+=(--enable-schannel --extra-ldflags=-static)
+    # The optional WinRT screen filter picks up FFmpeg's VERSION as libc++ <version> on Windows.
+    extra+=(--enable-schannel --enable-d3d11va --enable-mediafoundation
+      --enable-ffnvcodec --enable-nvenc --disable-filter=gfxcapture --extra-ldflags=-static)
     if [ "${MSYSTEM:-}" = CLANGARM64 ]; then
       extra+=(--arch=aarch64 --target-os=mingw32 --cc=clang --cxx=clang++ --disable-asm)
     fi
     ;;
   Linux)
     # OpenSSL 3 + GPLv2-or-later x264 requires the GPLv3 combination.
-    extra+=(--enable-openssl --enable-version3 --extra-ldflags=-static-libstdc++)
+    extra+=(--enable-openssl --enable-version3 --enable-vaapi --enable-ffnvcodec --enable-nvenc)
+    if [ "$host_cpu" = aarch64 ]; then extra+=(--enable-v4l2-m2m); fi
     ;;
   *) printf 'Unsupported build host\n' >&2; exit 1 ;;
 esac
+if [ -d ../../src/libvpl ]; then extra+=(--enable-libvpl --enable-amf); fi
 ../../src/ffmpeg/configure --prefix="$prefix" --disable-shared --enable-static \
   --disable-autodetect --disable-doc --disable-debug --disable-ffplay --enable-gpl \
   --enable-libx264 --enable-libfreetype --enable-libharfbuzz --enable-network \

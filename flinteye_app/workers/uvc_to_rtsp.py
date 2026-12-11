@@ -12,29 +12,19 @@ import subprocess
 from flinteye_app.process_lifetime import popen_background, run_background
 from flinteye_app.camera_audio import add_capture_options, microphone, output_args
 from flinteye_app.subprocess_utils import background_process_options
+from flinteye_app.video_encoders import (
+    announce_encoder,
+    build_encoder_candidates,
+    encoder_device_args,
+    encoder_output_args,
+    encoder_process_environment,
+    encoder_upload_filter,
+    get_available_encoders,
+    publisher_encoder_devices,
+)
 import sys
 import time
 
-
-WINDOWS_ENCODERS = [
-    "h264_qsv",
-    "h264_amf",
-    "h264_nvenc",
-    "libx264",
-]
-
-MACOS_ENCODERS = [
-    "h264_videotoolbox",
-    "libx264",
-]
-
-LINUX_ENCODERS = [
-    "h264_v4l2m2m",
-    "h264_nvenc",
-    "h264_qsv",
-    "h264_amf",
-    "libx264",
-]
 
 DEFAULT_GOP = 60
 DEFAULT_THREAD_QUEUE_SIZE = 1024
@@ -127,48 +117,10 @@ def run_ffmpeg_probe(cmd: list[str]) -> subprocess.CompletedProcess[str]:
     return run_background(cmd, **background_process_options(), capture_output=True, text=True, check=False)
 
 
-def get_available_encoders(ffmpeg_bin: str) -> set[str]:
-    result = run_ffmpeg_probe([ffmpeg_bin, "-hide_banner", "-encoders"])
-    text = (result.stdout or "") + "\n" + (result.stderr or "")
-    encoders: set[str] = set()
-    for line in text.splitlines():
-        line = line.strip()
-        if not line or line.startswith("--"):
-            continue
-        m = re.match(r"^[A-Z\.]{6}\s+([^\s]+)\s+", line)
-        if m:
-            encoders.add(m.group(1))
-    return encoders
-
-
 def has_drawtext_filter(ffmpeg_bin: str) -> bool:
     result = run_ffmpeg_probe([ffmpeg_bin, "-hide_banner", "-filters"])
     text = (result.stdout or "") + "\n" + (result.stderr or "")
     return re.search(r"\bdrawtext\b", text) is not None
-
-
-def preferred_encoders_for_platform() -> list[str]:
-    if sys.platform.startswith("win"):
-        return WINDOWS_ENCODERS
-    if sys.platform == "darwin":
-        return MACOS_ENCODERS
-    if sys.platform.startswith("linux"):
-        return LINUX_ENCODERS
-    return LINUX_ENCODERS
-
-
-def build_encoder_candidates(available: set[str], requested: str) -> list[str]:
-    if requested != "auto":
-        if requested not in available:
-            raise ValueError(
-                f"Requested encoder '{requested}' is not available in this ffmpeg build."
-            )
-        return [requested]
-
-    candidates = [enc for enc in preferred_encoders_for_platform() if enc in available]
-    if not candidates:
-        raise ValueError("No supported H.264 encoder found in this ffmpeg build.")
-    return candidates
 
 
 def resolve_rate_control(args: argparse.Namespace) -> None:
@@ -330,12 +282,6 @@ def build_filter(camera_name: str, font_size: int, fontfile: str | None) -> str:
     return f"{dt_time},{dt_cam}"
 
 
-def preferred_pix_fmt_for_encoder(encoder: str) -> str:
-    if encoder in {"h264_qsv", "h264_amf"}:
-        return "nv12"
-    return "yuv420p"
-
-
 def build_input_args(args: argparse.Namespace, driver: str) -> list[str]:
     device = args.device or default_device_for_driver(driver)
 
@@ -382,13 +328,17 @@ def build_input_args(args: argparse.Namespace, driver: str) -> list[str]:
 
 def build_cmd(args: argparse.Namespace, encoder: str, input_driver: str) -> list[str]:
     vf = build_filter(args.camera_name, args.font_size, args.fontfile)
-    pix_fmt = preferred_pix_fmt_for_encoder(encoder)
+    upload = encoder_upload_filter(encoder)
+    if upload:
+        vf += f",{upload}"
+    device = getattr(args, "encoder_devices", {}).get(encoder)
 
     cmd = [
         args.ffmpeg_bin,
         "-hide_banner",
         "-loglevel",
         args.loglevel,
+        *encoder_device_args(encoder, device),
     ]
     if args.latency_preset == "low":
         cmd += ["-fflags", "+genpts+nobuffer", "-flags", "low_delay"]
@@ -398,7 +348,7 @@ def build_cmd(args: argparse.Namespace, encoder: str, input_driver: str) -> list
     if getattr(args, "audio_device", None):
         cmd += ["-map", "1:a:0" if input_driver == "v4l2" else "0:a:0?"]
     cmd += output_args(args)
-    cmd += ["-vf", vf, "-pix_fmt", pix_fmt, "-c:v", encoder]
+    cmd += ["-vf", vf, *encoder_output_args(encoder)]
     cmd += ["-bf", str(args.bframes)]
 
     if encoder == "libx264":
@@ -645,16 +595,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return args
 
 
-def run_capture(args, command: list[str], driver: str) -> int:
+def run_capture(args, command: list[str], driver: str, encoder: str) -> int:
+    env = encoder_process_environment(encoder)
     if driver != "v4l2" or not args.audio_device:
-        return run_background(command, **background_process_options(), check=False).returncode
+        return run_background(command, env=env, **background_process_options(), check=False).returncode
 
     record = ["arecord", "-q", "-D", args.audio_device, "-t", "raw",
               "-f", "S16_LE" if args.audio_codec == "pcm_s16be" else "S32_LE",
               "-r", str(args.audio_rate), "-c", str(args.audio_channels)]
     with popen_background(record, stdout=subprocess.PIPE) as microphone_process:
         try:
-            with popen_background(command, stdin=microphone_process.stdout) as ffmpeg_process:
+            with popen_background(command, stdin=microphone_process.stdout, env=env) as ffmpeg_process:
                 microphone_process.stdout.close()
                 while ffmpeg_process.poll() is None:
                     if microphone_process.poll() is not None:
@@ -733,6 +684,9 @@ def main() -> int:
         if not args.audio_device:
             print(f"[warn] Camera audio unavailable ({status}); continuing with video only.", file=sys.stderr)
             args.audio_codec = None
+    args.encoder_devices = publisher_encoder_devices(
+        args.ffmpeg_bin, encoder_candidates, size=(args.width, args.height), dry_run=args.dry_run,
+    )
     initial_encoder = encoder_candidates[0]
     initial_cmd = build_cmd(args, initial_encoder, input_driver)
 
@@ -764,13 +718,14 @@ def main() -> int:
             if idx > 0:
                 print(f"[warn] retrying with encoder '{encoder}'", file=sys.stderr)
                 print(format_cmd_for_display(cmd), file=sys.stderr)
-            code = run_capture(args, cmd, input_driver)
+            announce_encoder(encoder)
+            code = run_capture(args, cmd, input_driver, encoder)
             if code == 0:
                 return 0
             if args.audio_device:
                 print("[warn] Capture with audio failed; retrying this camera with video only.", file=sys.stderr)
                 args.audio_device = args.audio_codec = None
-                code = run_capture(args, build_cmd(args, encoder, input_driver), input_driver)
+                code = run_capture(args, build_cmd(args, encoder, input_driver), input_driver, encoder)
                 if code == 0:
                     return 0
             print(f"[warn] encoder '{encoder}' failed (exit={code})", file=sys.stderr)
