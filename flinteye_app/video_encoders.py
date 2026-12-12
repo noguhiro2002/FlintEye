@@ -72,7 +72,7 @@ def encoder_device_args(encoder: str, device: str | None = None) -> list[str]:
         if sys.platform.startswith("linux"):
             init += f",child_device_type=vaapi,child_device={device or '/dev/dri/renderD128'}"
         elif sys.platform.startswith("win"):
-            init += ",child_device_type=d3d11va"
+            return ["-init_hw_device", init + ",child_device_type=d3d11va"]
     else:
         return []
     return ["-init_hw_device", init, "-filter_hw_device", "flinteye_video"]
@@ -81,14 +81,15 @@ def encoder_device_args(encoder: str, device: str | None = None) -> list[str]:
 def encoder_upload_filter(encoder: str) -> str:
     if encoder == "h264_vaapi":
         return "format=nv12,hwupload"
-    if encoder == "h264_qsv":
+    # With system-memory input on Windows, oneVPL manages the D3D11 surfaces.
+    if encoder == "h264_qsv" and not sys.platform.startswith("win"):
         return "format=nv12,hwupload=extra_hw_frames=16"
     return ""
 
 
 def encoder_output_args(encoder: str) -> list[str]:
     args = [] if encoder_upload_filter(encoder) else [
-        "-pix_fmt", "nv12" if encoder == "h264_amf" else "yuv420p",
+        "-pix_fmt", "nv12" if encoder in {"h264_amf", "h264_qsv"} else "yuv420p",
     ]
     args += ["-c:v", encoder]
     if encoder == "h264_videotoolbox":
