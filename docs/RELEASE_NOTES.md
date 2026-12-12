@@ -6,9 +6,14 @@ Application version: `@VERSION@` · Source commit: `@COMMIT@` · Build run: `@RU
 
 @VALIDATION@
 
-In CI, 28 of 36 installation lifecycle cases passed all stages. Eight macOS cases require first-launch approval and manual verification of API and browser operation, quit, and reinstall with settings retained. See `QA-RESULTS.json` for individual results.
+`QA-RESULTS.json` records the installation tests and identifies macOS cases that need manual first-launch approval.
 
-## USB and Multiview can use hardware H.264 encoders
+<a id="changes-in-this-version"></a>
+## Intel Quick Sync on Windows x64
+
+On a Windows PC with Intel Iris Xe, the encoder test failed when FFmpeg tried to allocate Direct3D 11 textures. Preview 13 passes NV12 frames directly to Intel Quick Sync (`h264_qsv`) in the encoder test, USB camera streams, and Multiview. An FFmpeg test using this input path encoded eight 1920×1080 frames on the affected PC.
+
+## Hardware H.264 encoders introduced in Preview 12
 
 In **Settings → Cameras**, choose a video encoder for each USB camera. In **Settings → Multiview**, choose the encoder for the combined stream. FlintEye lists encoders that pass a short test on the current machine. Choose **Auto** to let FlintEye select a compatible encoder. The software encoder `libx264` remains available.
 
@@ -35,7 +40,6 @@ The archives include English/Japanese installation and acceptance guides, the ex
 
 Use `ghcr.io/noguhiro2002/flinteye:@IMAGE_VERSION@` for `linux/amd64` or `linux/arm64`. Public images allow anonymous pulls; private testing requires authorized GHCR login. Preview images have no container `latest` tag. Use the attached `compose.yaml` and the Docker guide in `documentation.zip`.
 
-<a id="changes-in-this-version"></a>
 ## Earlier previews
 
 Settings paths below reflect each earlier preview. [User guide](USER_GUIDE.md)

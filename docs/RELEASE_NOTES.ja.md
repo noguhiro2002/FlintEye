@@ -7,9 +7,14 @@ Application version: `@VERSION@` · Source commit: `@COMMIT@` · Build run: `@RU
 
 @VALIDATION@
 
-CI のインストール検証では、36件中28件が全工程を通過しました。残る macOS の8件は初回起動時に OS の承認が必要でした。承認後の API と画面の操作、終了、設定を引き継ぐ再インストールは手動で確認します。各試験の結果は `QA-RESULTS.json` に記載しています。
+インストールの試験結果と、macOS で初回起動時に手動の承認が必要なケースは `QA-RESULTS.json` に記載しています。
 
-## USB カメラと Multiview でハードウェアエンコードを使えます
+<a id="changes-in-this-version"></a>
+## Windows x64 の Intel Quick Sync を修正
+
+Intel Iris Xe を搭載した Windows PC で、FFmpeg が Direct3D 11 のテクスチャを作成できず、`h264_qsv` が候補から外れる問題を修正しました。エンコーダーの検出、USB カメラ、Multiview では、NV12 形式の映像を Intel Quick Sync に直接渡します。FFmpeg 単体の試験では、同じ PC でこの入力方式を使い、1920×1080 の映像8フレームをエンコードできました。
+
+## Preview 12 で追加したハードウェアエンコード
 
 **Settings → Cameras** で USB カメラごとに、**Settings → Multiview** で合成映像のエンコーダーを選べます。候補には、その端末で短い動作テストに通ったエンコーダーが並びます。**Auto** では FlintEye が自動で選びます。CPU で動く `libx264` も使えます。
 
@@ -38,7 +43,6 @@ Windows パッケージには発行元の署名がありません。macOS アプ
 
 `linux/amd64`または`linux/arm64`には`ghcr.io/noguhiro2002/flinteye:@IMAGE_VERSION@`を使用してください。公開イメージは匿名でのプルを許可していますが、プライベートテストには認証されたGHCRログインが必要です。プレビューイメージにはコンテナの`latest`タグはありません。添付の`compose.yaml`と、`documentation.zip`のDockerガイドを使用してください。
 
-<a id="changes-in-this-version"></a>
 ## 以前のプレビューでの変更
 
 以下の設定の場所は、各プレビュー当時のものです。[ユーザーガイド](USER_GUIDE.ja.md)
