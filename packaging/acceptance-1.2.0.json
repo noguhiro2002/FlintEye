@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "commit": "74168030760002ee9e7bfa584754e30d3a467b23",
+  "commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53",
   "cases": {
     "windows-owner-startup": {
       "status": "pending",
@@ -24,7 +24,7 @@
     },
     "physical-cameras-and-long-run": {
       "status": "pending",
-      "evidence": "The development Preview 12 Linux amd64 DEB encoder benchmark used a physical USB camera and one local RTSP test stream. See the Linux encoder benchmark in README.md. Long-run and additional-device acceptance remain pending."
+      "evidence": "On the reported Windows x64 PC with Intel Iris Xe, the Preview 12 bundled FFmpeg encoded eight synthetic 1920x1080 NV12 frames in a D3D11 QSV hardware session. Physical-camera and long-run testing with the Preview 13 installer remains pending."
     },
     "linux-native-and-docker": {
       "status": "pending",
@@ -36,7 +36,7 @@
     },
     "all-native-architectures": {
       "status": "passed",
-      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/48829964788 built all eight installers and both container architectures from 74168030760002ee9e7bfa584754e30d3a467b23. QA-RESULTS.json records 28 of 36 lifecycle cases passing all stages and 8 macOS cases requiring first-launch approval."
+      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/48934944564 built all eight installers and both container architectures from b102795cf4b4502188de9d4e3ffbd66c9c3a6e53. QA-RESULTS.json records 28 of 36 lifecycle cases passing all stages and 8 macOS cases requiring first-launch approval."
     }
   }
 }
