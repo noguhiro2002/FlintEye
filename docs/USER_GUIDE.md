@@ -8,7 +8,7 @@
 
 Open FlintEye from the Start menu (Windows), Applications (macOS), or application launcher (Linux). On first launch the app opens your browser and authorizes setup. Choose an administrator password of 12–1024 characters and enter it twice. If you close the setup tab, choose **Open FlintEye** in the desktop menu to resume. The local address is normally `http://127.0.0.1:18080`. Use `admin` to sign in after setup. [Server setup for Docker and systemd](LAN_ACCESS.md#initial-ownership-and-everyday-use)
 
-The English getting-started tour introduces cameras and storage. You can skip it and reopen it from **Information → Getting started**. The [illustrated Preview 10 guide (Japanese)](PREVIEW_10_FIRST_RUN.ja.md) follows the current screens.
+The English getting-started tour introduces cameras and storage. You can skip it and reopen it from **Information → Getting started**. The [illustrated Preview 10 guide (Japanese)](PREVIEW_10_FIRST_RUN.ja.md) shows an earlier version of the setup screens.
 
 Settings opens in **Basic** for cameras, recording, Multiview and access. **Advanced** adds detailed options, MediaMTX, logging, **Integrations & API**, and Runtime JSON. Switching between Basic and Advanced keeps unsaved edits. On a phone, use **Category** to select a settings section. The top-bar theme icon offers **System**, **Light** and **Dark**, saved for each browser.
 
@@ -18,10 +18,19 @@ In **Settings → Basic → Cameras**, discover a connected USB camera or add an
 For an IP camera, enter its address and credentials on this screen; avoid placing credentials in terminal commands.
 Apply the settings and check **Live View**. For a supported ONVIF camera, discovery and PTZ controls are available.
 
-On Linux, if a saved USB camera is detected but Live View is blank, choose **Scan USB cameras**, select the camera, review its capture mode, and choose **Apply Device**. Preview 11 can retry the same camera with a mode reported by its driver when the saved mode fails. Applying the device saves the reviewed settings and its stable device path when available. If the saved camera appears disconnected, use **Reconnect camera** to keep its stream and recordings linked.
+On Linux, if a saved USB camera is detected but Live View is blank, choose **Scan USB cameras**, select the camera, review its capture mode, and choose **Apply Device**. FlintEye can retry the same camera with a mode reported by its driver when the saved mode fails. Applying the device saves the reviewed settings and its stable device path when available. If the saved camera appears disconnected, use **Reconnect camera** to keep its stream and recordings linked.
 
 The operating system may ask for camera access. Grant it to FlintEye.
 Only the administrator can change camera and system settings.
+
+<a id="video-encoders"></a>
+## Choose a video encoder
+
+Use **Settings → Cameras** for each USB camera and **Settings → Multiview** for the composite. Start with **Auto**. FlintEye tries compatible H.264 encoders in order. **Active encoder** shows what the running stream uses. Select **Refresh encoders** after changing a driver or device. The list reflects short FFmpeg test encodes on this computer. [Encoders by platform](../README.md#video-encoders)
+
+On Windows x64 with Intel Iris Xe, look for `h264_qsv`. On Apple silicon, look for `h264_videotoolbox`. To compare against CPU encoding, select `libx264` and check Live View and a new recording. Verify the moving image and timestamp on each stream.
+
+If a USB camera freezes or shows horizontal bands, try 1280×720 at 15 fps, then increase one setting at a time. Compare a direct USB connection with the same camera on a hub. A lower capture rate can reduce USB traffic and processing load. Improvement alone does not identify the bottleneck. See [camera troubleshooting](advanced/CAMERA_TOOLS.md).
 
 ## Arrange cameras in Multiview
 

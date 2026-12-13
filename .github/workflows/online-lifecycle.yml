@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Published release matching this checkout, without v (X.Y.Z-preview.N)
+        description: Published release matching this checkout, without v (X.Y.Z or X.Y.Z-preview.N)
         required: true
         type: string
       build_commit:

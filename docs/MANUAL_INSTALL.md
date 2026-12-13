@@ -10,7 +10,7 @@ This route is for developers. General users should use the [desktop installer](I
 
 - Python 3.13 or 3.14 (use 3.14.10 on Windows/macOS), Node.js 22.12+, npm
 - FFmpeg/FFprobe with `libx264`, `drawtext`, HTTP/HTTPS/RTSP, and concat-demuxer support
-- MediaMTX 1.21.2 on PATH, or at `bin/mediamtx` (`bin/mediamtx.exe` on Windows)
+- MediaMTX 1.21.4 (the version pinned for packaging) on PATH, or at `bin/mediamtx` (`bin/mediamtx.exe` on Windows)
 - Tk for the desktop launcher; Linux packages commonly call it `python3-tk`
 
 ### Linux Python prerequisites

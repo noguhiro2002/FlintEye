@@ -15,9 +15,9 @@ install the DEB/RPM with the desktop package installer and open FlintEye.
 Developer ID signing/notarization and
 Windows publisher signing are not included in this community release. macOS may
 require the app-specific **Privacy & Security → Open Anyway** action. Do not disable
-OS-wide security. macOS bundles use a local ad-hoc integrity signature for ARM64.
+OS-wide security. macOS bundles use a local ad-hoc integrity signature on both Intel and Apple silicon.
 
-Starting with preview 6, the desktop launcher opens the browser and passes one-use
+The desktop launcher opens the browser and passes one-use
 setup authorization. Choose the `admin` password (12–1024 characters, entered twice).
 If the window closes before setup finishes, choose **Open FlintEye** in the desktop
 app. Use **Address and setup assistance** for manual token entry. The password is
@@ -86,7 +86,7 @@ Never use `docker compose down -v` unless the persisted data should be deleted.
 ### Docker (Linux x86-64 / ARM64)
 
 For published images without cloning, follow the [Docker guide](DOCKER.md).
-The commands below build a private development checkout.
+The following commands build from a local source checkout.
 
 ```sh
 docker compose -f deploy/compose.dev.yaml up -d --build
@@ -97,9 +97,9 @@ Use an SSH tunnel (`ssh -L 18080:127.0.0.1:18080 <server>`) and open
 `http://127.0.0.1:18080` to enter the one-use setup token and choose the admin
 password. The token is stored with owner-only permissions and removed after
 setup. It is not written to logs. This is also the initial account flow for a
-headless systemd installation. The Compose files use Linux host networking for LAN
+headless systemd installation. The Linux Compose files use host networking for LAN
 ONVIF discovery and WebRTC. Optional USB device/video-group mappings are shown in
-that file. Docker Desktop USB support is not included. Use the release workflow to distribute the already-tested amd64/arm64 archives; do not rebuild during publication.
+the root `compose.yaml`. Docker Desktop USB support is not included. Use the release workflow to distribute the already-tested amd64/arm64 archives; do not rebuild during publication.
 
 The data volume belongs to UID/GID 10001. Bind mounts must be writable by that
 identity. Container folder paths are the paths inside the container; mount any
@@ -108,10 +108,9 @@ binary so the orchestrator owns its startup and shutdown.
 
 ### systemd
 
-Install the native Linux bundle at `/opt/flinteye` and create a `flinteye` system
-user/group. Install `packaging/flinteye.service` under `/etc/systemd/system/`.
-The host `video` group is required for USB capture; adapt this on hosts that use
-another device group.
+The DEB and RPM install FlintEye under `/opt/flinteye` and provide `/usr/lib/systemd/system/flinteye.service`. For a manual bundle, copy `packaging/flinteye.service` into `/etc/systemd/system/`. A unit in `/etc` overrides the packaged one. Check `systemctl cat flinteye` before enabling it.
+
+Create a dedicated `flinteye` system user and group if they are absent. The supplied unit names `video` and `audio` as supplementary groups. Confirm both exist and adjust the unit with a drop-in if the host uses different device groups. The service keeps its profile in `/var/lib/flinteye`.
 
 For LAN HTTPS on a new service profile, set the network in the [systemd environment](LAN_ACCESS.md#network-selection-and-external-players) before the first start. USB microphones additionally require the host audio group.
 
@@ -128,7 +127,7 @@ The service starts without login; the desktop application starts after login.
 
 ### Remove a server deployment
 
-For systemd, first run `sudo systemctl disable --now flinteye`. Remove the manually installed unit and your deployment's drop-ins, run `sudo systemctl daemon-reload`, then remove the package or dedicated program bundle. Keep `/var/lib/flinteye`, custom data and external recordings unless you explicitly want to erase them. [Complete systemd removal](STOP_AND_UNINSTALL.md#systemd)
+For systemd, first run `sudo systemctl disable --now flinteye`. Remove only manually installed units and drop-ins for this service, run `sudo systemctl daemon-reload`, then remove the package or dedicated program bundle. Keep `/var/lib/flinteye`, custom data and external recordings unless you explicitly want to erase them. [Complete systemd removal](STOP_AND_UNINSTALL.md#systemd)
 
 For Docker, use the same Compose file, deployment directory and project options that started it. `docker compose down` keeps data; the [Docker removal guide](STOP_AND_UNINSTALL.md#docker-compose) provides the Desktop/development variants and optional image cleanup. [Data erasure and LAN trust cleanup](STOP_AND_UNINSTALL.md#permanently-erase-data-optional) are separate steps.
 
@@ -200,10 +199,10 @@ autostart, browser close versus quit, duplicate launch, and upgrade/uninstall da
 retention. Verify all external media listeners reject unauthenticated access.
 Test Pi performance with real cameras; do not promise a uniform camera count.
 
-## Validation and development status
+## Release validation
 
-**UNDER DEVELOPMENT.** [Preview 11 installers](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11) and [versioned GHCR images](DOCKER.md) are public. The [device checklist](RELEASE_CHECKLIST_1_2_0.md) records the tested commit, build and public-installation results, and the pending physical-device checks.
+See [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases) for installers, checksums and the distribution manifest. [Container setup](DOCKER.md) · [Physical-device checklist](RELEASE_CHECKLIST_1_2_0.md)
 
 Automated checks cover setup/authentication, storage retention, playback boundaries, worker loading, media process cleanup, installer/release integrity and preview-version comparison. The frontend is compiled from the shared source for every platform. Native build jobs test installed packages with synthetic media; they cannot certify real camera behavior or every minimum OS.
 
-Public previews require a complete successful build and review of the corresponding sources/licenses. The [acceptance checklist](ACCEPTANCE.md) must be complete before stable distribution. Record pending macOS first-launch and physical-device checks in public preview results. Closing the browser keeps monitoring active; application Quit must stop owned API and media processes.
+Stable publication requires matching device evidence and a review of the bundled licenses and corresponding sources. [Release procedure](RELEASING.md)

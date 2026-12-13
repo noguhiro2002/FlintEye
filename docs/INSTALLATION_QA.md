@@ -2,6 +2,12 @@
 
 [日本語](INSTALLATION_QA.ja.md) · [Documentation](README.md)
 
+Use `QA-RESULTS.json` from the selected release or the build's `public` folder. Match the version and commit to `build-manifest.json`. Review the public installation run separately. A successful job with `manual-required` records only the stages actually completed.
+
+## Previous builds
+
+Preview 13 produced eight installers and two container archives. Of 36 build cases, 28 completed every stage and eight macOS cases required first-launch approval. All 14 public installation jobs succeeded. The [device checklist](RELEASE_CHECKLIST_1_2_0.md) separates owner-reported physical tests from automation. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/48934944564) · [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/48944461872)
+
 Preview 11 built eight installers and both container architectures. 28 of 36 installation lifecycle cases passed every stage. 8 macOS cases await first-launch approval. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [Two-camera Linux user-install results](testing/PREVIEW_11_USB.ja.md)
 
 On Preview 11, 12 of 14 public installation cases passed all seven stages. Both Windows architectures, user and system installs of DEB and RPM on both Linux architectures, and both GHCR images passed. The 2 macOS cases passed installation, integrity checks and removal. First launch requires manual approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/46352324174)
@@ -46,7 +52,7 @@ Windows script QA uses the supported `-Silent -NoStart` options, then starts the
 
 Both DMG and one-script installs must produce the declared executable, valid internal links, the FlintEye icon and a valid ad-hoc integrity signature. The test then calls Launch Services with `open FlintEye.app`, retaining normal download quarantine. A headless subprocess or successful `codesign --verify` alone is not a normal first launch.
 
-Community previews have no Developer ID/notarization. If macOS explicitly refuses an ad-hoc first launch, the receipt records `os_launch: manual-required`, API/GUI/Quit/reinstall as `not-run`, and still checks removal. This is **not a passed application test**. It may accompany an UNDER DEVELOPMENT preview with that limitation disclosed. Missing executables, damaged signatures, unrecognized launch failures or executed test failures block assembly. The suite never removes quarantine, disables Gatekeeper or simulates approval.
+Community packages have no Developer ID/notarization. If macOS explicitly refuses an ad-hoc first launch, the receipt records `os_launch: manual-required`, API/GUI/Quit/reinstall as `not-run`, and still checks removal. This is **not a passed application test**. It may accompany an UNDER DEVELOPMENT preview with that limitation disclosed. Missing executables, damaged signatures, unrecognized launch failures or executed test failures block assembly. The suite never removes quarantine, disables Gatekeeper or simulates approval.
 
 If macOS reports an internal XProtect error, QA assesses a freshly compiled harmless control app on the same runner. The internal-error text must match after substituting the app name; an extra app-specific finding or a threat verdict blocks acceptance. This comparison does not grant execution permission or verify FlintEye operation. A confirmed first-launch denial still leaves API/GUI tests not run.
 

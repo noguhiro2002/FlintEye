@@ -1,8 +1,21 @@
-# Known issues and WebApp review status
+# Known issues and troubleshooting
 
 [日本語](KNOWN_ISSUES.ja.md) · [Documentation](README.md)
 
-The current public build is [Preview 11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11). The 2026-11-15 browser review identified the 26 groups below; their fixes are included in this preview. Use the [current device checklist](RELEASE_CHECKLIST_1_2_0.md) for validation results and remaining checks.
+## Current limitations
+
+- Windows installers have no publisher signature. macOS packages use ad-hoc signing and may need first-launch approval. See [OS confirmation](INSTALL.md#unsigned-packages).
+- Hardware encoders depend on the graphics driver and camera mode. On an M1 Mac with a Logitech C615, the user observed frozen video or horizontal bands at a higher capture setting. Video worked at 1280×720 and 15 fps with VideoToolbox. The cause remains unconfirmed. [Troubleshooting](USER_GUIDE.md#video-encoders)
+- A conflicting settings edit stays on screen. Copy any edits you want to keep before discarding the draft and loading the latest settings.
+- The Web UI is in English. A recording timeline and bulk export remain deferred.
+
+For support, share the version and commit from **Information → System**, your OS and reproduction steps in [Issues](https://github.com/noguhiro2002/FlintEye/issues). Review diagnostic files before sharing. Keep credentials, camera URLs, setup tokens and private footage out of reports. Use the [private channel](../.github/SECURITY.md) for security reports.
+
+## Validation
+
+[Installation checks](INSTALLATION_QA.md) use synthetic media. The [device checklist](RELEASE_CHECKLIST_1_2_0.md) covers physical cameras, desktop controls, LAN clients and continuous operation. The [device QA follow-up](DEVICE_QA_FOLLOWUP.md) documents earlier findings.
+
+The table below describes fixes from the November 2026 browser review.
 
 ## Changes from the review
 
@@ -19,33 +32,3 @@ The current public build is [Preview 11](https://github.com/noguhiro2002/FlintEy
 | 9, 10 — Setup and sign-in | Setup fields use a spaced vertical layout, FlintEye branding and visible password requirements. Mandatory sign-in does not show a Back action with no destination. |
 | 11, 12 — Accessible state and contrast | Navigation exposes its current page; camera and Multiview selectors expose their selected state. Camera controls are separate from the selection button. Small PTZ explanatory text has stronger contrast. |
 | 14, 15 — Guidance and empty states | Opening the guide no longer decorates a different page as if it were active. Empty camera/output/recording states explain the situation; empty recording lists omit pagination. |
-
-## Physical-device follow-up
-
-The later Windows/Mac/Linux review adds packaging, startup and shutdown findings. See the [device QA follow-up](DEVICE_QA_FOLLOWUP.md) for fixes, evidence boundaries and the remaining acceptance checks. Physical Windows Quit/uninstall acceptance and macOS Developer ID/notarization remain pending.
-
-## Validation and remaining limits
-
-Preview 10 completed 28 of 36 build-time lifecycle cases and 12 of 14 public-installation cases through all seven stages. The remaining 8 build-time and 2 public macOS installer cases passed installation, integrity and removal and require first-launch approval before exercising the installed app. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603) · [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45624057667)
-
-Physical-device acceptance, including the originally affected Windows PC, macOS permissions, other LAN clients and continuous operation, remains pending. A valid ad-hoc signature verifies file integrity; macOS launch approval is recorded separately.
-
-The regression suite uses a built frontend, Chromium and synthetic API responses. It exercises delayed and failed requests, draft protection, camera switching, keyboard interaction and narrow layouts. It blocks requests to external hosts and does not connect to physical cameras. See [Contributing](../.github/CONTRIBUTING.md) for the test commands.
-
-- **Real-device acceptance remains required:** Windows and macOS desktop behavior, physical USB/IP cameras, PTZ movement/stop, microphone/privacy permissions, sleep/resume, minimum-OS support and actual video decoding must be checked on the intended machines. Linux browser tests do not establish compatibility with every browser or screen reader.
-- **Conflicting settings are not merged automatically:** the draft stays on screen after a conflict. Copy the changes you need before explicitly discarding the draft and reloading the latest settings.
-- **Deployment guidance differs:** closing the browser keeps monitoring running. Desktop users pause cameras through **Stop monitoring** or exit the application through **Quit FlintEye**; Docker/systemd users stop their server service.
-- **Release status:** public development previews require a complete successful build and corresponding source/license review, with incomplete macOS first-launch and physical-device checks disclosed. Stable promotion also requires the [physical-device acceptance checklist](ACCEPTANCE.md). CI success does not complete those device checks.
-
-- **API access help:** the event-token hint still names the previous Recording settings location. Use **Settings → Advanced → Integrations & API → Event recordings**. The in-app wording needs a future application update.
-
-Report new reproducible problems through [Issues](https://github.com/noguhiro2002/FlintEye/issues). Remove credentials, setup tokens, private camera URLs and personal footage from reports. Use the [private security channel](../.github/SECURITY.md) for vulnerabilities.
-
-## Monitoring controls
-
-The tray and WebApp share monitoring state. See [monitoring controls](MONITORING.md) and the [acceptance checklist](ACCEPTANCE.md). Native menu clicks, sleep/resume, physical USB reconnects and 24-hour operation must be recorded separately for each target computer. Automated process tests do not certify those behaviors. Timeline, bulk export and a fully Japanese UI remain deferred. Administrators can export diagnostics from **Information → Save diagnostics**.
-
-
-## 1.2.0 source follow-up
-
-The [1.2.0 follow-up matrix](DEVELOPMENT_1_2_0.md) records the original findings and pending device acceptance. Preview 10 includes LAN HTTPS, diagnostics and camera audio. The diagnostics export excludes raw logs/configuration, camera URLs, footage and secrets. The Web UI is English. Developer ID signing/notarization, a recording timeline and bulk export remain deferred.

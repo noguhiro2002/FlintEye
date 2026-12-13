@@ -5,6 +5,7 @@
 [Documentation](../README.md)
 
 > These are low-level source/development commands, run from the repository root.
+> For packaged installations, see the [user guide](../USER_GUIDE.md). Standalone MediaMTX retention and service options do not apply to FlintEye-managed storage.
 > Keep listeners on loopback; LAN access uses the authenticated HTTPS proxy described in the [distribution guide](../DISTRIBUTION.md).
 
 This reference covers the runtime and worker environment variables read by the modules below. Packaged launcher options for LAN access and certificates are documented in the [LAN access guide](../LAN_ACCESS.md); it is a separate configuration layer.
@@ -219,11 +220,11 @@ It is based on:
   - Common values: `error`, `warning`, `info`, `debug`
 - `UVC_ENCODER`
   - `auto`
-  - Or any ffmpeg H.264 encoder available in your build
+  - Or the name of an available H.264 encoder for standalone workers. See [automatic selection order](CAMERA_TOOLS.md#encoder-order).
   - Common examples:
     - macOS: `h264_videotoolbox`, `libx264`
-    - Linux: `h264_v4l2m2m`, `h264_nvenc`, `h264_qsv`, `h264_amf`, `libx264`
-    - Windows: `h264_qsv`, `h264_amf`, `h264_nvenc`, `libx264`
+    - Linux: `h264_v4l2m2m`, `h264_nvenc`, `h264_qsv`, `h264_amf`, `h264_vaapi`, `libx264`
+    - Windows: `h264_qsv`, `h264_amf`, `h264_nvenc`, `h264_mf`, `libx264`
 - `UVC_LATENCY_PRESET`
   - `low`
   - Or leave unset for normal/default behavior
@@ -374,7 +375,7 @@ Example:
   - `normal`
 - `MV_ENCODER`
   - `auto`
-  - Or any ffmpeg H.264 encoder available in your build
+  - Or the name of an available H.264 encoder for standalone workers. See [automatic selection order](CAMERA_TOOLS.md#encoder-order).
 - `MV_QUALITY_PRESET`
   - `high`
   - `standard`

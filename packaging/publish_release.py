@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import time
 
-from release import verify, validate_publish_context, check_publication_revision, write_documentation
+from release import verify, validate_publish_context, check_publication_revision, render_notes, write_documentation
 from release_lib import ARCHES, IMAGE, REPOSITORY, ROOT, digest, version
 from check_release_order import check_order
 
@@ -98,8 +98,6 @@ def prepare(bundle: Path, output: Path, commit: str, run_id: str, channel: str, 
             text = (ROOT / 'packaging' / name).read_text().replace('@RELEASE_VERSION@', image_version)
             (output / name).write_text(text, encoding='utf-8', newline='\n')
     shutil.copy2(bundle / 'build-manifest.json', output / 'build-manifest.json')
-    write_documentation(output / 'documentation.zip',
-                        release=image_version if channel == 'public-preview' else None)
     for language in ('', '.ja'):
         name = 'ACCEPTANCE' + language + '.md'
         text = link_release_documentation((ROOT / 'docs' / name).read_text(), publication_commit or commit)
@@ -110,6 +108,7 @@ def prepare(bundle: Path, output: Path, commit: str, run_id: str, channel: str, 
     (output / 'compose.yaml').write_text(compose)
     desktop_compose = re.sub(r'ghcr\.io/noguhiro2002/flinteye:[\w.-]+', IMAGE + ':' + image_version, (ROOT/'deploy/compose.desktop.yaml').read_text())
     (output/'compose.desktop.yaml').write_text(desktop_compose)
+    notes = {}
     for language in ('en', 'ja'):
         source = ROOT / 'docs' / ('RELEASE_NOTES.md' if language == 'en' else 'RELEASE_NOTES.ja.md')
         text = source.read_text()
@@ -120,15 +119,17 @@ def prepare(bundle: Path, output: Path, commit: str, run_id: str, channel: str, 
             validation = ('This is a public development preview, not a stable release. Automated checks and the required Windows x64, M1 Mac and Linux x64 device checks have been confirmed. Other hardware combinations still require real-device validation.' if language == 'en' else 'これはパブリック開発プレビューであり、安定版リリースではありません。自動チェックおよび必須のWindows x64、M1 Mac、Linux x64デバイスチェックは確認済みです。その他のハードウェアの組み合わせについては、引き続き実機での検証が必要です。')
             if not tested:
                 validation = ('Automated package checks passed. This development preview is published for installation-path and physical-device testing. Real-device acceptance is still in progress; this is not a stable release.' if language == 'en' else '自動パッケージチェックが合格しました。この開発プレビューは、配布URLからのインストールおよび実機テスト用に公開されています。実機での受け入れテストは現在も進行中であるため、安定版ではありません。')
-        for key, value in {'TAG':tag, 'STATUS':status, 'VERSION':version(), 'COMMIT':commit,
-                           'RUN_ID':run_id, 'IMAGE_VERSION':image_version, 'VALIDATION':validation}.items():
-            text = text.replace('@' + key + '@', value)
-        if re.search(r'@[A-Z_]+@', text):
-            raise ValueError('Unresolved release note placeholder')
+        details = (f'Application version `{version()}` · Source commit `{commit}` · Build run `{run_id}`'
+                   if language == 'en' else
+                   f'アプリバージョン `{version()}` · ソースコミット `{commit}` · ビルド番号 `{run_id}`')
+        text = render_notes(text, image_version, status=status, metadata=details + '\n\n' + validation)
+        notes[source.relative_to(ROOT).as_posix()] = text
+
         text = text.replace('](RELEASE_NOTES.ja.md)', '](https://github.com/' + REPOSITORY + '/releases/download/' + tag + '/RELEASE-NOTES.ja.md)')
         text = text.replace('](RELEASE_NOTES.md)', '](https://github.com/' + REPOSITORY + '/releases/download/' + tag + '/RELEASE-NOTES.en.md)')
         text = link_release_documentation(text, publication_commit or commit)
         (output / f'RELEASE-NOTES.{language}.md').write_text(text)
+    write_documentation(output / 'documentation.zip', release=image_version, notes=notes)
     return {'schema':1, 'channel':channel, 'tag':tag, 'application_version':version(),
             'commit':commit, 'build_run_id':run_id, 'build_manifest_sha256':digest(bundle/'build-manifest.json'),
             'image':IMAGE+':'+image_version, 'device_acceptance_pending':not tested,
@@ -287,6 +288,8 @@ def finish_publication(args, metadata: dict, commit: str) -> None:
         raise ValueError('Release tag does not point at the tested commit')
     if args.channel == 'stable':
         subprocess.run(['docker','buildx','imagetools','create','-t',IMAGE+':latest',IMAGE+'@'+metadata['container_digest']],check=True)
+        if registry_descriptor(IMAGE + ':latest')['digest'] != metadata['container_digest']:
+            raise ValueError('Container latest does not match the verified release digest')
     print(json.dumps({'release':published['html_url'],'package':IMAGE,'container_digest':metadata['container_digest'],'verified_assets':len(list(args.output.iterdir()))},indent=2))
 
 

@@ -22,7 +22,7 @@ switch ($architecture.ToUpperInvariant()) {
     'ARM64' { $arch = 'arm64' }
     default { throw 'Only 64-bit Intel/AMD and ARM computers are supported.' }
 }
-if (Get-Process -Name FlintEye -ErrorAction SilentlyContinue) { throw 'Quit FlintEye using Stop monitoring and quit, then retry.' }
+if (Get-Process -Name FlintEye -ErrorAction SilentlyContinue) { throw 'Choose Quit FlintEye, then retry.' }
 $asset = "FlintEye-$applicationVersion-windows-$arch-setup.exe"
 $base = "https://github.com/noguhiro2002/FlintEye/releases/download/v$Version"
 $work = Join-Path ([IO.Path]::GetTempPath()) ('flinteye-install-' + [guid]::NewGuid().ToString('N'))

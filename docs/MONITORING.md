@@ -2,7 +2,7 @@
 
 [日本語](MONITORING.ja.md) · [Documentation](README.md) · [Stop and uninstall](STOP_AND_UNINSTALL.md)
 
-These controls are new in the **1.1.3 development build**. Older downloaded installers keep their original behavior until replaced. The build remains under development; the [acceptance checklist](ACCEPTANCE.md) records the device checks still required.
+The desktop menu and the Dashboard share the same monitoring state. Closing a browser tab leaves monitoring running.
 
 ## Find the controls
 
@@ -58,4 +58,4 @@ The desktop WebApp listens on loopback by default. A Windows firewall prompt can
 
 `GET /api/v1/status/monitoring` requires viewer access and reports the same state as the desktop controls. The existing administrator-only `POST /api/v1/control/start`, `stop` and `restart` routes use the shared controller. `GET /api/v1/health` continues to mean that the API is alive; it does not certify camera reception.
 
-**Information** shows the application version, development channel and bundled source commit. A source checkout without packaged build metadata shows that the commit was not recorded. In **Recordings**, **Date basis → Recording time** uses the capture time registered when a segment is finalized. **File update time** uses the file modification time and is labeled **Updated**. Files without capture metadata show **Recording time unavailable**.
+**Information** shows the application version, release channel and bundled source commit. A source checkout without packaged build metadata shows that the commit was not recorded. In **Recordings**, **Date basis → Recording time** uses the capture time registered when a segment is finalized. **File update time** uses the file modification time and is labeled **Updated**. Files without capture metadata show **Recording time unavailable**.

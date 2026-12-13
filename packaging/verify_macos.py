@@ -59,7 +59,7 @@ def verify_icon(app: Path) -> None:
     if icon.read_bytes() != source.read_bytes():
         raise RuntimeError('The app bundle icon differs from the FlintEye symbol')
     if metadata.get('FlintEyeReleaseVersion') != release_identity()[0]:
-        raise RuntimeError('The app bundle does not identify this exact preview')
+        raise RuntimeError('The app bundle does not identify this exact release')
     if metadata.get('CFBundleDisplayName') != 'FlintEye':
         raise RuntimeError('The app bundle must use the FlintEye display name')
 
@@ -86,4 +86,4 @@ def assess_gatekeeper(app: Path, receipt: Path) -> None:
     receipt.parent.mkdir(parents=True, exist_ok=True)
     receipt.write_text(json.dumps(report, indent=2) + '\n')
     print('PASS: ad-hoc integrity. Gatekeeper: ' + ('accepted on this machine' if result.returncode == 0
-          else 'not accepted; this preview has no Developer ID/notarization.'))
+          else 'not accepted; this app has no Developer ID/notarization.'))

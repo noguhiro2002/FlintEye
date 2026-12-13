@@ -194,6 +194,14 @@ For local authentication, sign in to FlintEye in the same browser before opening
 <a id="116-main-endpoints"></a>
 ### 11.7 Main endpoints
 
+This list highlights common operations. For the complete schema, see the running server's `/docs` or `/openapi.json`.
+
+- `GET /api/v1/build` reports `version`, `release`, `channel`, `commit` and `dirty` to signed-in viewers and administrators. The full release distinguishes a preview from the stable build.
+- `GET /api/v1/updates` checks the selected channel for administrators. Successful responses are cached for six hours. `GET /api/v1/diagnostics` downloads the administrator's diagnostic archive.
+- `GET /api/v1/status/monitoring` reports the live monitoring state. Administrators can use `GET /api/v1/monitoring/preferences` and `PATCH /api/v1/monitoring/preferences` for startup preferences.
+- `GET /api/v1/encoders` requires an administrator. Use `target=uvc&camera_id=uvc_cam1` for a saved USB camera or `target=multiview` for the composite. Optional `width` and `height` select the test size. Use `refresh=true` to retest. `items` lists usable encoders and `active` maps ready stream paths to reported encoders. An empty active map is possible while streams are starting.
+- `GET /api/v1/recording-events/settings` and `PUT /api/v1/recording-events/settings` are administrator operations. The event token authorizes `POST /api/v1/recording-events` and an individual event status request. Signed-in viewers can use `GET /api/v1/recording-events`. [Event API](#equipment-recording-events)
+
 - `camera_id` is the camera's saved `id` from `GET /api/v1/cameras`. The MediaMTX `path` can differ after configuration changes.
 - `GET /api/v1/health`
 - `GET /api/v1/status`

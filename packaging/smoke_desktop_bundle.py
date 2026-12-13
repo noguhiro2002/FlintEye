@@ -51,7 +51,7 @@ def installed_executable(directory: Path):
                     '--no-start'], check=True, timeout=180)
     quarantine = subprocess.check_output(['xattr', '-p', 'com.apple.quarantine', str(installed)], text=True)
     assert quarantine.startswith('0083;'), 'Installer must retain the normal Gatekeeper decision'
-    print('PASS: macOS one-command local-artifact installation, preview identity, icon and quarantine')
+    print('PASS: macOS one-command local-artifact installation, release identity, icon and quarantine')
     verify_app(installed)
     assess_gatekeeper(installed, ROOT/f'dist/FlintEye-{version()}-macos-{architecture}-signature.json')
     # A real integrity check must reject modified final-bundle resources.

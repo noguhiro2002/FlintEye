@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from flinteye_app._version import RELEASE_CHANNEL, RELEASE_VERSION
 from flinteye_app.orchestrator_uvc_probe import _probe_v4l2_devices
 from flinteye_app.workers.multiview_to_rtsp import auto_default_font_path
 
@@ -23,7 +24,9 @@ class Preview10Regressions(unittest.TestCase):
             commands.append(next(line for line in (ROOT / readme).read_text().splitlines()
                                  if line.startswith("bash -c ") and '"$script" --user' in line))
         self.assertEqual(commands[0], commands[1])
-        self.assertRegex(commands[0], r"https://github\.com/noguhiro2002/FlintEye/releases/download/v\d+\.\d+\.\d+-preview\.\d+/install\.sh$")
+        self.assertRegex(commands[0], r"https://github\.com/noguhiro2002/FlintEye/releases/download/v\d+\.\d+\.\d+(?:-preview\.[1-9]\d*)?/install\.sh$")
+        if RELEASE_CHANNEL == "stable":
+            self.assertTrue(commands[0].endswith(f"/releases/download/v{RELEASE_VERSION}/install.sh"))
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp)
             downloaded = directory / "download"

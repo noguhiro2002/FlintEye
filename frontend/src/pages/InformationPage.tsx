@@ -45,7 +45,7 @@ export function InformationPage({ api, onOpenGuide }: InformationPageProps): JSX
       const release = await api.getUpdates();
       const current = release.current_release ?? release.current;
       setUpdateMessage(release.message ?? (release.available
-        ? "Version " + release.version + " is available. Stop monitoring before installing the update."
+        ? "Version " + release.version + " is available. Quit FlintEye before installing the update."
         : "You are using version " + current + ". No newer release is available."));
     } catch (error) {
       setUpdateMessage(error instanceof Error ? error.message : "Could not check for updates. Try again.");

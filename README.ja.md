@@ -1,8 +1,8 @@
-# 🚧 UNDER DEVELOPMENT — 開発中
+[English](README.md)
 
-**FlintEyeは現在開発中です。これは安定版ではなく開発プレビューです。テストには開発プレビューをご利用ください。**
+# FlintEye
 
-現在の開発プレビュー版は **1.2.0-preview.11** です。以下のクイックインストールコマンドで導入できます。macOSでは初回起動時の承認手順に従ってください。自動テストの結果と実機での確認項目は[開発プレビュー版の検証一覧](docs/RELEASE_CHECKLIST_1_2_0.ja.md)で確認できます。
+Windows、macOS、LinuxでUSBカメラとIPカメラを監視できます。ライブ映像の視聴、Multiviewレイアウトの配置、録画の再生をブラウザから行えます。録画の保存先は自由に選べます。
 
 [既知の問題](docs/KNOWN_ISSUES.ja.md) · [バグを報告する](https://github.com/noguhiro2002/FlintEye/issues) · [質問とアイデア](https://github.com/noguhiro2002/FlintEye/discussions)
 
@@ -16,7 +16,7 @@
 <p align="center"><strong>あなたのカメラ。あなたの録画。あなたのコンピュータ。</strong><br>
 USBカメラやIPカメラの監視、ライブ映像の視聴、録画の検索をブラウザで行えます。</p>
 <p align="center">
-  <a href="docs/RELEASING.ja.md"><img src="https://img.shields.io/badge/status-UNDER_DEVELOPMENT-orange" alt="Development preview"></a>
+  <a href="https://github.com/noguhiro2002/FlintEye/releases"><img src="https://img.shields.io/github/v/release/noguhiro2002/FlintEye?include_prereleases&label=release" alt="GitHub releases"></a>
   <a href="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml"><img src="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
   <a href="docs/INSTALL.ja.md"><img src="https://img.shields.io/badge/targets-Windows_%7C_macOS_%7C_Linux-blue" alt="Platform targets"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-SUL_%2B_permission-green" alt="Sustainable Use License plus additional permission"></a>
@@ -32,40 +32,42 @@ USBカメラやIPカメラの監視、ライブ映像の視聴、録画の検索
 
 [管理者権限なしでインストールする方法](#install-without-administrator-privileges)
 
-**開発プレビュー：[v1.2.0-preview.11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11)。** 実機での受け入れ確認は現在進行中です。お使いのコンピュータ用のコマンドを実行し、セットアップに従ってください。Python、FFmpeg、FFprobe、MediaMTXが同梱されているため、Gitのチェックアウトやコンパイルは不要です。
+以下のコマンドは、[GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases)から **FlintEye 1.2.0** をインストールします。実行する前に、`v1.2.0` が公開されていることを確認してください。以前のバージョンを導入する場合は、そのリリースに添付されているインストーラーを使用してください。デスクトップパッケージにはPython、FFmpeg、FFprobe、MediaMTXが同梱されています。
+
+**Preview 13からアップグレードする場合:** **Quit FlintEye** を選び、プロファイルをバックアップしてから新しいパッケージをインストールしてください。インストーラーのファイル名は同じ数値バージョンを共有しています。**Information → System** で **FlintEye 1.2.0 · stable** とビルドコミットを確認してください。[アップグレード手順](docs/INSTALL.ja.md#update-and-remove)
 
 **Windows — PowerShell**
 
 ```powershell
-irm https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.ps1 | iex
+irm https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.ps1 | iex
 ```
 
 **macOS — ターミナル**
 
 ```sh
-bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh
+bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh
 ```
 
 **Linux — ターミナル**
 
 ```sh
-bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh
+bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh
 ```
 
-また、選択したリリースからスクリプトをダウンロードして内容を確認し、ローカルで実行することもできます。パッケージ版にはPython、FFmpeg、FFprobe、MediaMTXが含まれています。別途インストールする必要はありません。Windows パッケージには発行元の署名がありません。macOS アプリは整合性確認用のアドホック署名を使い、Developer ID による署名・公証はありません。[OS確認画面](docs/INSTALL.ja.md#unsigned-packages)をご覧ください。
+また、選択したリリースからスクリプトをダウンロードして内容を確認し、ローカルで実行することもできます。Windows パッケージには発行元の署名がありません。macOS アプリは整合性確認用のアドホック署名を使い、Developer ID による署名・公証はありません。[OS確認画面](docs/INSTALL.ja.md#unsigned-packages)をご覧ください。
 
 <a id="macos-trust"></a>
-**macOSでの初回起動:** このコミュニティプレビューを開こうとした後、要求があれば **システム設定 → プライバシーとセキュリティ → このまま開く → 開く** を使用してください。このアプリはアドホック署名されており、公証されていません。インストールしただけでは実行権限が付与されません。[macOSでファイルが見つからないと言われた場合 →](docs/INSTALL.ja.md#unsigned-packages)
+**macOSでの初回起動:** FlintEyeを開こうとした後、要求があれば **システム設定 → プライバシーとセキュリティ → このまま開く → 開く** を使用してください。このアプリはアドホック署名されており、公証されていません。インストールしただけでは実行権限が付与されません。[macOSでファイルが見つからないと言われた場合 →](docs/INSTALL.ja.md#unsigned-packages)
 
 <a id="install-without-administrator-privileges"></a>
 ### 管理者権限なしでインストール
 
 - **Windows** — 一般ユーザーでEXEまたはPowerShellのインストーラーを実行します。インストール先は `%LOCALAPPDATA%\Programs\FlintEye` です。スタートメニューから起動できます。削除するときはFlintEyeを終了し、**設定 → アプリ → FlintEye → アンインストール**を選びます。データを保持する既定の選択を使ってください。
-- **macOS** — 一般ユーザーでワンコマンド版を実行するか、DMG内の `FlintEye.app` を個人用の `~/Applications` にコピーして開きます。必要に応じて[初回起動の承認手順](#macos-trust)に従ってください。削除するときはメニューバーで **Disable start at login and quit** を選び、そのアプリをゴミ箱に移動します。組織管理のMacでは、起動に管理者の承認が必要な場合があります。
-- **Linux** — 次の1行で公開済みプレビュー版のスクリプトを取得し、ユーザー権限で導入します。同じビルドのActions成果物を使う場合は、ZIPを展開したフォルダで `bash ./install.sh --user --package-directory .` を実行します。[install.shをダウンロード](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh)
+- **macOS** — 一般ユーザーでシェルのインストーラーを実行するか、DMG内の `FlintEye.app` を個人用の `~/Applications` フォルダにコピーします。そのコピーを開き、案内に従って必要に応じて初回起動の手順を実施してください。削除するときはメニューバーで **Disable start at login and quit** を選び、そのコピーをゴミ箱に移動します。組織管理のMacでは、起動にIT管理者の承認が必要な場合があります。[初回起動の手順](docs/INSTALL.ja.md#unsigned-packages)
+- **Linux** — 次のコマンドを実行して公開済みのインストーラーを取得し、ユーザー権限でインストールします。同じビルドのActions成果物を使う場合は、ZIPを展開したフォルダで `bash ./install.sh --user --package-directory .` を実行します。[install.shをダウンロード](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh)
 
 ```sh
-bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script" --user' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh
+bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script" --user' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh
 ```
 
 対応するUbuntu、Debian、64ビット版Raspberry Pi OSでは `dpkg-deb`、Rocky Linux、AlmaLinux、RHELでは `rpm2cpio` と `cpio` を使います。[実行に必要なライブラリ](packaging/nfpm.yaml)はOS側に入っている必要があります。インストール先は `~/.local/opt/flinteye-user` です。`"$HOME/.local/opt/flinteye-user/FlintEye"` で起動し、案内されたアドレスを開きます。サーバーでは `--headless` を付けて起動し、Ctrl+Cで終了します。
@@ -82,10 +84,11 @@ bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap clean
 - **systemd:** デスクトップログインなしでLinuxサーバー上で常時実行します。[サーバーガイド →](docs/DISTRIBUTION.ja.md#systemd)
 - **手動インストール:** 開発やカスタマイズのためにソースから実行します。[開発者向けセットアップ →](docs/MANUAL_INSTALL.ja.md)
 
-pipアプリケーションパッケージは最初のリリースには含まれません。
+Python開発環境を構築する場合は、手動インストールガイドに従ってください。
 
 </details>
 
+<a id="after-installing"></a>
 ### インストールしたら
 
 | 方法 | 次の操作 |
@@ -93,8 +96,8 @@ pipアプリケーションパッケージは最初のリリースには含ま�
 | ワンコマンド | インストーラーの案内に従います。FlintEyeが開かなければ、下記の方法で起動します。 |
 | Linux `--user` | `"$HOME/.local/opt/flinteye-user/FlintEye"` を実行し、案内された接続先を開きます。 |
 | バイナリ | Windowsはスタートメニュー、Linuxはアプリ一覧からFlintEyeを開きます。macOSはDMGからApplicationsにコピーして開きます。 |
-| Docker Compose | コンテナを起動して接続先を確認します。[Dockerの初回設定](docs/DOCKER.ja.md#install-without-cloning) |
-| Linuxサーバー | systemdサービスを起動し、起動時に表示される接続先を確認します。[サーバーの初回設定](docs/DISTRIBUTION.ja.md#systemd) |
+| Docker Compose | コンテナを起動し、ブラウザの接続先とセットアップ手順を確認します。[Dockerの初回設定 →](docs/DOCKER.ja.md#install-without-cloning) |
+| Linuxサーバー | systemdサービスを起動し、起動時に表示される接続先を確認します。[サーバーの初回設定 →](docs/DISTRIBUTION.ja.md#systemd) |
 
 起動したら[クイック使用方法](#quick-usage)に進みます。アンインストールについては[こちら](#uninstall)をご覧ください。
 
@@ -143,13 +146,54 @@ ssh -N -L 127.0.0.1:18080:127.0.0.1:18080 your-server
 </details>
 
 <details>
-<summary>1.2.0開発版：LAN上の他のPCおよびスマートフォン</summary>
+<summary>LAN上の他のPCやスマートフォンを接続する</summary>
 
-この開発プレビューには `https://SERVER-IP:18080` にてオプトインのHTTPSが追加されており、各視聴用PC/iPhone/iPad/Androidデバイスで一度だけ証明書を信頼する必要があります。プレビューパッケージをテストする際は、[LAN接続と信頼](docs/LAN_ACCESS.ja.md) および [1.2.0の変更点と承認ステータス](docs/DEVELOPMENT_1_2_0.ja.md) を確認してください。
+別の端末からカメラを視聴するには、**Settings → Basic → Runtime & access** でHTTPSを有効にし、FlintEyeを再起動して、各端末で証明書を信頼してください。FlintEyeが表示するアドレスを使用します。[LAN・VPN接続の手順](docs/LAN_ACCESS.ja.md)
 
 </details>
 
 [完全なユーザーガイド →](docs/USER_GUIDE.ja.md)
+
+<a id="video-encoders-in-preview-12"></a>
+<a id="video-encoders"></a>
+### H.264ビデオエンコーダー
+
+**Settings → Cameras** で各USBカメラのエンコーダーを選択します。**Settings → Multiview** では合成ストリーム用のエンコーダーを選択します。FlintEyeは、設定済みのFFmpegで短いテストに合格したH.264エンコーダーを一覧表示し、CPU、GPU、または専用ハードウェアとして表示します。**Auto** を選択すると、FlintEyeが互換性のあるエンコーダーを順番に試します。ストリームの準備が整うと、使用中のエンコーダーが設定画面に表示されます。ドライバーを変更した後は **Refresh encoders** を使用してください。
+
+| ネイティブパッケージ | FFmpegに組み込まれているハードウェアエンコーダー |
+| --- | --- |
+| Linux x64 | VA-API, NVIDIA NVENC, AMD AMF, Intel Quick Sync |
+| Linux ARM64 | VA-API, NVIDIA NVENC, V4L2 M2M |
+| Windows x64 | NVIDIA NVENC, AMD AMF, Intel Quick Sync, Media Foundation |
+| Windows ARM64 | NVIDIA NVENC, Media Foundation |
+| macOS IntelおよびAppleシリコン | VideoToolbox |
+
+すべてのデスクトップパッケージには、CPUエンコード用の `libx264` が含まれています。ハードウェアエンコーダーが利用できるかどうかは、ドライバーとFlintEyeを実行するアカウントに依存します。Windows x64では、Intel Iris Xeを含め、Intel Quick Sync（`h264_qsv`）がNV12フレームを直接受け付けます。[エンコーダーの選択とトラブルシューティング](docs/USER_GUIDE.ja.md#video-encoders)
+
+
+<a id="linux-encoder-benchmark"></a>
+#### Linuxエンコーダーベンチマーク
+
+**すべての矢印は「CPUエンコード → GPUエンコード」として読みます。** 各行は同じUSB入力を維持し、USBとMultiviewの両方を `libx264`（CPU）から `h264_vaapi`（GPU）に切り替えた結果です。
+
+- **Linux CPU** はテストシステム全体を対象としています。**FlintEye CPU** はアプリとその子プロセスを対象としており、次の2列に示すUSBワーカーとMultiviewワーカーを含みます。すべてのCPU使用率は、8論理CPUの合計容量を基準とした割合です。
+- **GPUエンコードエンジン** は、GPUの専用ビデオエンコーダーが稼働していた時間の割合です。**実測USB出力fps** は1秒あたりに配信されたフレーム数を示し、最初の列はカメラのキャプチャ設定を示しています。
+
+| USB入力 | Linux CPU | FlintEye CPU | USBワーカー CPU | Multiviewワーカー CPU | GPUエンコードエンジン | 実測USB出力fps |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 640×480 / 15 fps (MJPEG) | 31.9% → 17.9% | 18.6% → 4.4% | 3.5% → 0.2% | 13.1% → 1.9% | 0.0% → 8.0% | 15.1 → 15.2 |
+| 640×480 / 30 fps (MJPEG) | 32.2% → 17.7% | 19.2% → 4.2% | 5.0% → 0.4% | 12.2% → 2.0% | 0.0% → 7.4% | 29.6 → 30.0 |
+| 1280×720 / 15 fps (MJPEG) | 32.9% → 19.1% | 19.5% → 5.1% | 6.5% → 0.5% | 11.1% → 2.3% | 0.0% → 9.4% | 15.0 → 15.0 |
+| 1600×1200 / 15 fps (MJPEG) | 38.6% → 19.0% | 25.5% → 5.5% | 11.3% → 0.5% | 12.1% → 2.4% | 0.0% → 11.8% | 15.0 → 15.0 |
+| 800×600 / 20 fps (YUYV422) | 30.5% → 18.4% | 17.3% → 4.9% | 4.9% → 0.5% | 10.7% → 1.9% | 0.0% → 9.1% | 20.0 → 20.1 |
+
+1600×1200・15 fpsでは、GPUエンコードへの切り替えによりシステム全体のCPU使用率が38.6%から19.0%に低下しました。FlintEyeのCPU使用率は25.5%から5.5%へ低下し、20パーセントポイントの減少、切り替え前のCPU使用率の約78%減となりました。GPUエンコーダーの稼働時間は11.8%で、USB出力は15.0 fpsを維持しました。
+
+5つの入力モード全体で、FlintEyeのCPU使用率は **71.8–78.5%** 低下し、Multiviewは **15.0–15.2 fps** で配信されました。VA-APIを使用した場合、2つのストリームはGPUのビデオエンコードエンジン時間の **7.4–11.8%** を使用しました。
+
+このテストは、2026年12月10日に `install.sh --user` でインストールしたPreview 12のDEBパッケージで実施しました。Linuxゲスト環境はUbuntu 24.04ユーザー空間、Linux 7.0.0-43、8論理CPU、AMD Ryzen 7 8845HS（Radeon 780M搭載）、Mesa 25.2.8でした。物理的なVimicro Venus USB 2.0カメラ1台と、15 fpsのローカル1280×720 H.264 RTSPテストストリーム1本から、単一のFlintEyeインスタンスに映像を供給しました。IPストリームは `copy` を使用しました。FlintEyeで両方のカメラを録画し、ローカルのRTSPクライアントでUSBストリームとMultiviewストリームを受信しました。
+
+どちらのエンコーダー設定でも、USB出力に2 Mbps、15 fpsの1920×1080 Multiview出力に4 Mbpsを使用し、Bフレーム数は0としました。`libx264` では `veryfast` プリセットを使用しました。表の数値は、各設定が安定した後に取得した12秒間のサンプル3回の中央値です。Linux CPUにはソフト割り込みなどのシステム処理が含まれており、CPU時間の12.7–12.8%を占めていました。GPUの測定値はAMDのDRMエンコードエンジン時間カウンタを使用し、各DRMクライアントを1回ずつ計測しています。[Linux DRM client usage statistics](https://docs.kernel.org/6.15/gpu/drm-usage-stats.html)
 
 <a id="uninstall"></a>
 ## アンインストール

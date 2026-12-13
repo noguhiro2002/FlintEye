@@ -18,7 +18,7 @@ def update_result(releases: list[dict], *, current: str, current_release: str, c
     result = {'current': current, 'current_release': current_release, 'channel': channel,
               'available': False, 'url': RELEASES}
     if channel == 'source':
-        return {**result, 'message': 'Source checkout: update from the repository. Public installers are being prepared.'}
+        return {**result, 'message': 'Source checkout. Update from the repository.'}
     candidates = []
     for release in releases:
         tag = release.get('tag_name', '')

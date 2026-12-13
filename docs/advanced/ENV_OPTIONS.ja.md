@@ -237,11 +237,11 @@
   - 一般的な値: `error`, `warning`, `info`, `debug`
 - `UVC_ENCODER`
   - `auto`
-  - またはお使いのビルドで使用可能な任意のffmpeg H.264エンコーダー
+  - またはスタンドアロンワーカーで使用可能なH.264エンコーダー名。[自動選択順](CAMERA_TOOLS.ja.md#encoder-order)を参照してください。
   - 一般的な例:
     - macOS: `h264_videotoolbox`, `libx264`
-    - Linux: `h264_v4l2m2m`, `h264_nvenc`, `h264_qsv`, `h264_amf`, `libx264`
-    - Windows: `h264_qsv`, `h264_amf`, `h264_nvenc`, `libx264`
+    - Linux: `h264_v4l2m2m`, `h264_nvenc`, `h264_qsv`, `h264_amf`, `h264_vaapi`, `libx264`
+    - Windows: `h264_qsv`, `h264_amf`, `h264_nvenc`, `h264_mf`, `libx264`
 - `UVC_LATENCY_PRESET`
   - `low`
   - または、通常/デフォルトの動作にするには未設定のままにする
@@ -388,7 +388,7 @@ ONVIF機能の処理はメーカーおよびモデルに依存しません。ア
   - `normal`
 - `MV_ENCODER`
   - `auto`
-  - またはお使いのビルドで使用可能な任意のffmpeg H.264エンコーダー
+  - またはスタンドアロンワーカーで使用可能なH.264エンコーダー名。[自動選択順](CAMERA_TOOLS.ja.md#encoder-order)を参照してください。
 - `MV_QUALITY_PRESET`
   - `high`
   - `standard`

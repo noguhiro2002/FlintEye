@@ -128,7 +128,7 @@ else
   fail "Unsupported OS: $os"
 fi
 if [ "$user_install" = 0 ] && command -v pgrep >/dev/null && pgrep -x FlintEye >/dev/null; then
-  fail 'Quit FlintEye using Stop monitoring and quit, then run this installer again.'
+  fail 'Choose Quit FlintEye, then run this installer again.'
 fi
 work_root=${TMPDIR:-/tmp}
 work=$(mktemp -d "$work_root/flinteye-install.XXXXXXXX") ||
@@ -223,7 +223,7 @@ if [ "$os" = Darwin ]; then
   [ "$bundled_version" = "$application_version" ] || fail 'The app inside the DMG has a different version. Nothing was installed.'
   bundled_release=$(/usr/libexec/PlistBuddy -c 'Print :FlintEyeReleaseVersion' "$info" 2>/dev/null || true)
   if [ -n "$bundled_release" ] || [[ "$application_version" = 1.2.* ]]; then
-    [ "$bundled_release" = "$version" ] || fail 'The app inside the DMG is a different preview. Nothing was installed.'
+    [ "$bundled_release" = "$version" ] || fail 'The app inside the DMG is a different release. Nothing was installed.'
   fi
   stage=$(mktemp -d "$destination/.flinteye-install.XXXXXXXX")
   if ! ditto "$mount_dir/FlintEye.app" "$stage/FlintEye.app"; then
@@ -248,7 +248,7 @@ if [ "$os" = Darwin ]; then
   # choose an older app with the same bundle identifier.
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$destination/FlintEye.app" || true
   printf 'FlintEye %s files installed at: %s\n' "$version" "$destination/FlintEye.app"
-  printf 'FIRST LAUNCH: this development preview has an ad-hoc signature and is not notarized.\n'
+  printf 'FIRST LAUNCH: FlintEye has an ad-hoc signature and is not notarized.\n'
   printf 'After trying to open FlintEye, use System Settings > Privacy & Security > Open Anyway, then Open.\n'
   printf 'An integrity check does not grant macOS permission to run the app. Managed Macs may require your administrator.\n'
   printf 'Guide: https://github.com/noguhiro2002/FlintEye/blob/main/docs/INSTALL.md#unsigned-packages\n'
@@ -260,7 +260,7 @@ if [ "$os" = Darwin ]; then
       launch_status=$?
       printf 'FlintEye: application launch request failed (exit %s):\n%s\n' "$launch_status" "$launch_output" >&2
       printf 'Files remain installed at %s; application startup has not been confirmed.\n' "$destination/FlintEye.app" >&2
-      printf 'For this unnotarized preview, check Privacy & Security > Open Anyway. Other launch errors may need investigation.\n' >&2
+      printf 'For this unnotarized app, check Privacy & Security > Open Anyway. Other launch errors may need investigation.\n' >&2
       exit "$launch_status"
     fi
   else
@@ -305,7 +305,7 @@ elif [ "$user_install" = 1 ]; then
   fi
 else
   if [ "$kind" = deb ]; then
-    # Multiple previews share the numeric package version. Apply the selected
+    # Previews and the stable release share the numeric package version. Apply the selected
     # archive even when apt already has a package with that version installed.
     sudo apt-get install --reinstall -y "$work/$asset"
   else

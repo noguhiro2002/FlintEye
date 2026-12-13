@@ -12,17 +12,17 @@ Docker EngineとComposeプラグインがインストールされたLinuxサー�
 <a id="install-without-cloning"></a>
 ## クローンせずにインストールする
 
-**UNDER DEVELOPMENT.** プレビューイメージは `ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11` です。導入と実機を検証するには、[公開GHCRパッケージ](https://github.com/users/noguhiro2002/packages/container/package/flinteye)からこの版を取得してください。自動パッケージチェックは通過しましたが、実機での受け入れテストは進行中です。これは安定版リリースではありません。[ローカルでのビルド](#build-the-development-image)を行うことも可能です。
+FlintEye 1.2.0 には `ghcr.io/noguhiro2002/flinteye:1.2.0` を使用してください。公開済みバージョンは [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases) で、利用可能なイメージは [GHCR](https://github.com/users/noguhiro2002/packages/container/package/flinteye) で確認してください。公開前にビルドをテストする場合は、[候補アーカイブを読み込む](DEVELOPMENT_1_2_0.ja.md#validate-the-one-command-installer-before-publication)か、[ローカルでビルド](#build-the-development-image)してください。
 
 公開されているパブリックイメージは、GitHubアカウントやトークンなしでプルできます。Dockerに期限切れの保存済み認証情報がある場合は、匿名でプルする前に `docker logout ghcr.io` を使用してください。管理者によるプライベートテストには、引き続き認証済みのアカウントと、`read:packages` を備えたクラシックトークンが必要です。これらは `docker login ghcr.io -u YOUR_GITHUB_USERNAME` のパスワードプロンプトに入力してください。トークンを `.env` やコマンド引数に入力しないでください。
 
-同じバージョンのGitHub Releaseから [compose.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/compose.yaml) を新しいディレクトリにダウンロードし、`.env` を作成します。
+同じバージョンのGitHub Releaseから [compose.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/compose.yaml) を新しいディレクトリにダウンロードし、`.env` を作成します。
 
 ```dotenv
-FLINTEYE_IMAGE=ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11
+FLINTEYE_IMAGE=ghcr.io/noguhiro2002/flinteye:1.2.0
 ```
 
-プレビュー版には `latest` イメージタグがありません。上記のように正確なバージョンを固定し、ハードウェア用の[受け入れチェック](ACCEPTANCE.ja.md)を完了させてください。
+デプロイを再現できるよう、正確なバージョンを固定してください。`latest` イメージは安定版リリースのみを追従します。既存のプロジェクトでは、`FLINTEYE_IMAGE` が Compose のデフォルト値を上書きするため、シェルと `.env` の設定を確認してください。
 
 そのディレクトリから以下を実行します。
 
@@ -40,13 +40,13 @@ ssh -L 18080:127.0.0.1:18080 your-server
 ```
 
 セットアップトークンをIssueに投稿したり、パスワードをコマンド引数に入力したりしないでください。
-その他のLANユーザー向けには、[組み込み HTTPS と閲覧端末の証明書](LAN_ACCESS.ja.md#アクセスの有効化)を設定してください。
+その他のLANユーザー向けには、[組み込み HTTPS とクライアント証明書の信頼](LAN_ACCESS.ja.md#enable-access)を設定してください。
 HTTP/API/MediaMTXリスナーはループバック上で動作し続けます。また、WebRTCにはUDP 8189も必要です。
 
 <a id="finish-setup-over-https"></a>
-### Finish setup over HTTPS
+### HTTPS でセットアップを完了する
 
-ComposeはLinuxのホストネットワークを使用します。新しいデータボリュームで起動する前に、`compose.yaml` と同じフォルダの `.env` にサーバーのIPと許可するネットワークを指定します。以下の値は実際の環境に置き換えてください。
+ComposeはLinuxのホストネットワークを使用します。新しいデータボリュームで起動する前に、`compose.yaml` と同じディレクトリにある `.env` に以下を設定します。例のアドレスと送信元範囲は、サーバーに割り当てられたアドレスと信頼するネットワークに置き換えてください。
 
 ```dotenv
 FLINTEYE_LAN_ADDRESS=192.168.1.10
@@ -58,9 +58,10 @@ docker compose up -d --wait
 docker compose exec flinteye python /opt/flinteye/flinteye.py --headless --connection-info
 ```
 
-`/data/connection-guide` から公開証明書と手順書を閲覧端末にコピーします。サーバーで証明書の指紋を照合してから信頼し、表示されたHTTPSの接続先を開きます。管理者は `docker compose exec flinteye cat /data/setup-token` で使い捨てコードを取得し、ブラウザで入力します。LANを準備できない場合はローカルの接続先を使用します。既存のデータボリュームでは保存済みの接続設定を引き継ぎます。USBカメラのマイクも使う場合は、映像デバイスに加えて `/dev/snd` とホストのaudioグループをComposeで指定します。
+`/data/connection-guide` から公開証明書と信頼手順のみを閲覧端末に転送します。証明書を信頼する前に、サーバー上でフィンガープリントを照合してください。表示された HTTPS URL を開き、`/data/setup-token` の使い捨てコード（所有者が `docker compose exec flinteye cat /data/setup-token` で読み取ります）を使用してセットアップを完了してください。LAN セットアップで問題が報告された場合は、ローカル HTTP 経路を使用してください。既存のインストールを含むボリュームでは、接続設定が保持されます。カメラの音声を使用する場合は、映像デバイスの権限に加えて `/dev/snd` をマッピングし、コンテナユーザーにホストの audio グループを付与してください。Compose 内のオプションエントリを参照してください。
 
 
+<a id="storage-and-cameras"></a>
 ## ストレージとカメラ
 
 名前付きボリューム `flinteye-data` により、コンテナの置き換え後も設定、インベントリ、録画が保持されます。
@@ -138,6 +139,7 @@ docker compose -f deploy/compose.dev.yaml up -d --build
 このキャッシュを使用して再ビルドする場合は、`FLINTEYE_VENDOR_CACHE` を設定したままにしてください。設定しない場合、Composeは空のキャッシュコンテキストを使用し、通常通りダウンロードを行います。プロジェクト名と `flinteye-data` ボリュームは変更されません。リカバリ中に `down -v` を使用しないでください。
 
 
-## 1.2.0 development: Docker Desktop
+<a id="docker-desktop"></a>
+## Docker Desktop
 
-Preview 11 の [compose.desktop.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/compose.desktop.yaml) を取得し、`docker compose -f compose.desktop.yaml up -d` で起動します。チェックアウトでは `docker compose -f deploy/compose.desktop.yaml up -d` を使います。このブリッジ設定は HTTP の TCP 18080 と WebRTC の UDP 8189 をホストのループバックに公開します。ホストのブラウザーで `http://127.0.0.1:18080` を開き、到達できる IP カメラを手動で設定します。USB 転送と ONVIF マルチキャスト探索には別の構成が必要です。Linux のホストネットワーク構成にはルートの Compose ファイルを使います。どちらも停止時に録画を完了するため最大60秒を確保します。停止記録と最後の録画のデコード結果を確認してください。[LAN サーバーの設定](LAN_ACCESS.ja.md) · [実機確認](DEVELOPMENT_1_2_0.ja.md)
+同じリリースの [compose.desktop.yaml](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/compose.desktop.yaml) をダウンロードし、`docker compose -f compose.desktop.yaml up -d` を実行してください。チェックアウトから実行する場合は `docker compose -f deploy/compose.desktop.yaml up -d` を使用します。このブリッジ設定は HTTP の TCP 18080 と WebRTC の UDP 8189 をホストのループバックのみに公開します。初回起動時に `docker compose -f compose.desktop.yaml exec flinteye cat /data/setup-token` を実行し、ホストのブラウザで `http://127.0.0.1:18080` を開いて使い捨てコードを使用してください。到達可能な IP カメラは手動で設定してください。USB 転送と ONVIF マルチキャスト探索には別の構成が必要です。Linux のホストネットワーク構成にはルートの Compose ファイルを使用します。どちらのファイルも、停止時の通常の録画完了処理に最大60秒を許容します。停止記録と最後の録画のデコード結果を確認してください。[LAN サーバーの設定](LAN_ACCESS.ja.md) · [実機確認](DEVELOPMENT_1_2_0.ja.md)

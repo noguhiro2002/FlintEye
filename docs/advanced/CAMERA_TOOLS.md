@@ -189,11 +189,14 @@ Notes for dshow:
 - `--bframes 0`: keep B-frames disabled (required for MediaMTX WebRTC)
 - `--dry-run`: print generated ffmpeg command and exit
 
-When `--encoder auto` is used, the script tries platform-specific hardware encoders and falls back automatically.
+<a id="encoder-order"></a>
+With `--encoder auto`, FlintEye considers only encoders provided by the configured FFmpeg. The candidate order depends on the host.
 
-- Windows order: `h264_qsv` -> `h264_amf` -> `h264_nvenc` -> `libx264`
-- macOS order: `h264_videotoolbox` -> `libx264`
-- Linux order: `h264_v4l2m2m` -> `h264_nvenc` -> `h264_qsv` -> `h264_amf` -> `libx264`
+- Windows — `h264_qsv` → `h264_amf` → `h264_nvenc` → `h264_mf` → `libx264` → `libopenh264`
+- macOS — `h264_videotoolbox` → `libx264` → `libopenh264`
+- Linux — `h264_v4l2m2m` → `h264_nvenc` → `h264_qsv` → `h264_amf` → `h264_vaapi` → `libx264` → `libopenh264`
+
+The [desktop packages](../../README.md#video-encoders) include `libx264`. Other choices depend on the platform, build, drivers and device access. On Windows, Quick Sync uses a D3D11 hardware session with NV12 input frames. On Linux, Quick Sync and VA-API need an accessible render node.
 
 Preset guidance:
 
@@ -257,7 +260,7 @@ python3 -m flinteye_app.workers.uvc_to_rtsp \
 - `dshow ... real-time buffer ... too full`: increase `--rtbufsize` (for example `--rtbufsize 512M`) or lower `--fps`/resolution.
 - Camera not found: re-check device listing commands in your OS section.
 - High latency: reduce `--gop`, resolution, or bitrate.
-- Apple Silicon note (GPU vs CPU): when running multiple UVC encoders plus multiview, `h264_videotoolbox` can show timestamp instability (`Non-monotonic DTS`) and become slower than software. In that case set `UVC_ENCODER=libx264` and `MV_ENCODER=libx264` (and optionally `UVC_LATENCY_PRESET=normal`, `MV_LATENCY_PRESET=normal`) for more stable low-latency behavior. Monitor CPU usage when using software encoding.
+- On Apple silicon, if a USB stream stalls or shows bands, try 1280×720 at 15 fps and compare USB connections. Check the same mode with `h264_videotoolbox` and `libx264`. Leave `UVC_LATENCY_PRESET` unset for normal buffering. Multiview also accepts `MV_LATENCY_PRESET=normal`. [More troubleshooting](../USER_GUIDE.md#video-encoders)
 - Keep RTSP transport as TCP (already set in script).
 - Live View thumbnail note: the UI already uses the API snapshot endpoint (`GET /api/v1/cameras/{camera_id}/snapshot`) for each camera. Manual one-by-one API calls can look more stable only because they reduce concurrent snapshot load.
 - If `/snapshot` or Live View thumbnails fail sporadically, first increase `SNAPSHOT_TIMEOUT_SEC` (for example `3.0` -> `8.0`). Snapshot capture waits for a decodable frame; long GOP / slow keyframes / unstable IP cameras can exceed the timeout.

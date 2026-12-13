@@ -4,7 +4,7 @@
 
 [Project home](../README.md)
 
-**UNDER DEVELOPMENT.** Source, public preview installers and GHCR images are available. Physical-device acceptance is still in progress.
+For version 1.2.0, start with [installation and upgrades](INSTALL.md), then [connect a camera](USER_GUIDE.md#add-cameras). See [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases) for downloads and version-specific release notes.
 
 - [Known issues and verification limits](KNOWN_ISSUES.md)
 - [Contributing](../.github/CONTRIBUTING.md)
@@ -16,6 +16,7 @@
 - [Uninstall by OS and installation method; keep or erase data](STOP_AND_UNINSTALL.md)
 - [Add cameras, watch live video, and manage recordings](USER_GUIDE.md)
 - [Preview 10 illustrated first-run guide (Japanese)](PREVIEW_10_FIRST_RUN.ja.md)
+- [Hardware encoding and troubleshooting](USER_GUIDE.md#video-encoders)
 - [Monitoring indicators, pause/resume and desktop startup](MONITORING.md)
 - [Docker Compose](DOCKER.md)
 - [Server deployment, HTTPS/LAN access, storage, and systemd](DISTRIBUTION.md)
@@ -28,8 +29,7 @@
 - [Final checks on your own computers](ACCEPTANCE.md)
 - [Automated install, real API/GUI, uninstall and reinstall checks](INSTALLATION_QA.md)
 - [GitHub Actions and pre-push test inventory](testing/CI_ACCEPTANCE.md)
-- [Preview 10 documentation audit (Japanese)](testing/PREVIEW_10_DOCUMENTATION_AUDIT.ja.md)
-- [Required device checks before 1.2.0 stable distribution](RELEASE_CHECKLIST_1_2_0.md)
+- [Device checks for 1.2.0](RELEASE_CHECKLIST_1_2_0.md)
 - [License and permitted uses](LICENSING.md)
 - [Environment reference](advanced/ENV_OPTIONS.md)
 
@@ -42,3 +42,10 @@ Packaged FlintEye manages its own MediaMTX configuration and recording retention
 - [Multiview, standalone MediaMTX recording, NTP and latency](advanced/MEDIA_OPERATIONS.md)
 - [API, authentication and logging](advanced/API.md)
 - [Frontend development](advanced/DEVELOPMENT.md)
+
+## Historical test reports
+
+- [Preview 11 Linux USB tests (Japanese)](testing/PREVIEW_11_USB.ja.md)
+- [Preview 10 documentation audit (Japanese)](testing/PREVIEW_10_DOCUMENTATION_AUDIT.ja.md)
+- [Preview 10 test plan (Japanese)](testing/PREVIEW_10_PLAN.ja.md)
+- [Preview 8 findings (Japanese)](testing/PREVIEW_8_FINDINGS.ja.md)

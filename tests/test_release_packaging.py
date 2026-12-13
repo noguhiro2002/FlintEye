@@ -48,6 +48,15 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(release.render_installation_documentation(name, example, previous, selected),
                              'Select `4` for `' + selected + '`.')
 
+    def test_documentation_detects_offline_only_failures_and_different_commands(self):
+        from check_docs import link_errors, translation_errors
+        guides = {'README.md': '[Installer](packaging/nfpm.yaml)\n\n```sh\ninstall.sh\n```',
+                  'README.ja.md': '```sh\ninstall.sh --user\n```'}
+        self.assertIn('missing link', link_errors(guides, guides.__contains__)[0])
+        self.assertIn('code blocks differ', translation_errors(guides)[0])
+        del guides['README.ja.md']
+        self.assertIn('missing translation', translation_errors(guides)[0])
+
     def test_per_os_validation_download_has_pinned_scripts_and_checksums(self):
         prepare_validation_install(self.inputs, self.commit)
         identity = json.loads((self.inputs/'validation-build.json').read_text())
@@ -179,6 +188,13 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn('docs/INSTALL.ja.md', docs.namelist())
             self.assertIn('images/FlintEyeLogo-white.png', docs.namelist())
             self.assertNotIn('.env', docs.namelist())
+            for name in ('packaging/nfpm.yaml', 'packaging/stop_windows.ps1'):
+                self.assertEqual(docs.read(name), (ROOT / name).read_bytes())
+            for suffix in ('', '.ja'):
+                text = docs.read(f'docs/RELEASE_NOTES{suffix}.md').decode()
+                self.assertIn('# FlintEye v' + manifest['release_version'], text)
+                self.assertNotIn('<!-- build-metadata -->', text)
+                self.assertNotRegex(text, r'@[A-Z_]+@')
         self.assertIn(self.commit, (self.output / 'public/ACCEPTANCE.ja.md').read_text())
 
     def test_missing_platform_or_sources_cannot_be_assembled(self):
@@ -264,13 +280,15 @@ class ReleaseTests(unittest.TestCase):
         (source/'images').mkdir(); (source/'.github').mkdir()
         (source/'packaging').mkdir()
         (source/'packaging/acceptance-1.2.0.json').write_text('{}')
+        (source/'packaging/nfpm.yaml').write_text('name: flinteye')
+        (source/'packaging/stop_windows.ps1').write_text('# Windows maintenance')
         font_license = source/'flinteye_app/fonts/OFL.txt'
         font_license.parent.mkdir(parents=True)
         font_license.write_text('Font license fixture')
         for name in ('README.md', 'README.ja.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/INSTALL.md'):
             (source/name).write_text('Retained text: '+name)
         previous, selected = '1.2.0-preview.3', '1.2.0-preview.4'
-        original = 'Current preview **' + previous + '**.\n'
+        original = f'Current preview **{previous}**.\nhttps://github.com/{REPOSITORY}/releases/download/v{previous}/install.sh\n'
         for name in ('README.md', 'README.ja.md', 'docs/INSTALL.md'):
             (source/name).write_text(original)
         logo = b'\x89PNG binary fixture\0'
@@ -362,6 +380,18 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(f'/releases/download/{metadata["tag"]}/RELEASE-NOTES.ja.md', english)
         self.assertIn(f'/releases/download/{metadata["tag"]}/RELEASE-NOTES.en.md', japanese)
         self.assertTrue(metadata['device_acceptance_pending'])
+        with zipfile.ZipFile(selected/'documentation.zip') as archive:
+            for suffix in ('', '.ja'):
+                readme = archive.read(f'README{suffix}.md').decode()
+                self.assertIn(f'releases/download/{metadata["tag"]}/install.ps1', readme)
+                self.assertNotIn('-preview.2-preview.', readme)
+                guide = archive.read(f'docs/INSTALL{suffix}.md').decode()
+                self.assertIn('--version ' + metadata['tag'][1:], guide)
+                self.assertIn('1.2.0-preview.3', guide)
+                self.assertNotIn('1.2.0-preview.2-preview.3', guide)
+                notes = archive.read(f'docs/RELEASE_NOTES{suffix}.md').decode()
+                self.assertIn('FlintEye-' + version() + '-windows-amd64-setup.exe', notes)
+                self.assertIn(metadata['image'], notes)
         self.assertEqual(release.verify(self.output, self.commit), original)
 
     def test_public_preview_cannot_publish_with_private_package_or_changed_assets(self):
@@ -404,6 +434,61 @@ class ReleaseTests(unittest.TestCase):
         command = mutation.call_args.args[0]
         self.assertIn('--prerelease=true', command)
         self.assertIn('--latest=false', command)
+
+    def test_stable_installs_and_documentation_agree_with_the_tested_build(self):
+        from publish_release import prepare, finalize
+        from unittest.mock import patch
+        with patch('release.release_identity', return_value=(version(), 'stable')):
+            self.write_lifecycle(version())
+            release.assemble(self.inputs, self.output, self.commit)
+        run_id = release.verify(self.output, self.commit)['run_id']
+        selected = self.root/'selected'
+        metadata = prepare(self.output, selected, self.commit, run_id, 'stable', '13', tested=True)
+        finalize(selected, metadata)
+        self.assertEqual(metadata['tag'], 'v' + version())
+        self.assertFalse(metadata['device_acceptance_pending'])
+        for name in ('compose.yaml', 'compose.desktop.yaml'):
+            text = (selected / name).read_text()
+            self.assertIn(metadata['image'] + '}', text)
+            self.assertNotIn('-preview.', text)
+        with zipfile.ZipFile(selected/'documentation.zip') as archive:
+            for language, suffix in (('en', ''), ('ja', '.ja')):
+                readme = archive.read(f'README{suffix}.md').decode()
+                self.assertIn(f'releases/download/v{version()}/install.sh', readme)
+                self.assertIn(f'FlintEye {version()} · stable', readme)
+                offline = archive.read(f'docs/RELEASE_NOTES{suffix}.md').decode()
+                online = (selected / f'RELEASE-NOTES.{language}.md').read_text()
+                for text in (offline, online):
+                    self.assertIn(self.commit, text)
+                    self.assertIn(metadata['image'], text)
+                    self.assertNotIn('UNDER DEVELOPMENT', text)
+                    self.assertNotIn('<!-- build-metadata -->', text)
+                    self.assertNotRegex(text, r'@[A-Z_]+@')
+                self.assertIn(f'](USER_GUIDE{suffix}.md#video-encoders)', offline)
+                self.assertIn(f'/blob/{self.commit}/docs/USER_GUIDE{suffix}.md#video-encoders', online)
+
+    def test_stable_checks_latest_container_digest_after_updating_tag(self):
+        from publish_release import finish_publication, IMAGE
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        args = SimpleNamespace(channel='stable', output=self.root)
+        metadata = {'tag': 'v'+version(), 'container_digest': 'sha256:'+'a'*64}
+        responses = [{'draft': False, 'prerelease': False, 'html_url': 'https://github.com/'+REPOSITORY},
+                     {'id': 42}, {'object': {'type': 'commit', 'sha': self.commit}}]
+        with patch('publish_release.api', side_effect=responses * 2), \
+             patch('publish_release.find_release', return_value={'draft': True, 'target_commitish': self.commit, 'id': 42}), \
+             patch('publish_release.verify_container_receipt'), \
+             patch('publish_release.check_visibility'), \
+             patch('publish_release.verify_remote_assets'), \
+             patch('publish_release.registry_descriptor', side_effect=[{'digest': metadata['container_digest']},
+                                                                       {'digest': 'sha256:'+'b'*64}]) as inspect, \
+             patch('publish_release.subprocess.run') as mutation:
+            finish_publication(args, metadata, self.commit)
+            self.assertIn('--latest=true', mutation.call_args_list[0].args[0])
+            self.assertIn(IMAGE+'@'+metadata['container_digest'], mutation.call_args.args[0])
+            inspect.assert_called_once_with(IMAGE + ':latest')
+            with self.assertRaisesRegex(ValueError, 'latest'):
+                finish_publication(args, metadata, self.commit)
 
     def test_private_assets_are_derived_without_changing_tested_bundle(self):
         from publish_release import prepare, finalize
