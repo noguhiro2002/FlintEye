@@ -130,10 +130,18 @@ def prepare(bundle: Path, output: Path, commit: str, run_id: str, channel: str, 
         text = link_release_documentation(text, publication_commit or commit)
         (output / f'RELEASE-NOTES.{language}.md').write_text(text)
     write_documentation(output / 'documentation.zip', release=image_version, notes=notes)
-    return {'schema':1, 'channel':channel, 'tag':tag, 'application_version':version(),
-            'commit':commit, 'build_run_id':run_id, 'build_manifest_sha256':digest(bundle/'build-manifest.json'),
-            'image':IMAGE+':'+image_version, 'device_acceptance_pending':not tested,
-            'publication_commit':publication_commit or commit}
+    metadata = {
+        'schema': 1, 'channel': channel, 'tag': tag, 'application_version': version(),
+        'commit': commit, 'build_run_id': run_id, 'build_manifest_sha256': digest(bundle/'build-manifest.json'),
+        'image': IMAGE + ':' + image_version, 'device_acceptance_pending': not tested,
+        'publication_commit': publication_commit or commit,
+    }
+
+    if channel == 'stable':
+        record = json.loads((ROOT / 'packaging/acceptance-1.2.0.json').read_text())
+        if tested and record.get('commit') == commit and 'device_acceptance' in record:
+            metadata['device_acceptance'] = record['device_acceptance']
+    return metadata
 
 
 def finalize(output: Path, metadata: dict) -> None:
@@ -300,7 +308,7 @@ def publish(args) -> None:
     commit = build['head_sha']
     if args.channel in {'public-preview', 'stable'}:
         from release import check_development_acceptance
-        check_development_acceptance(commit, channel=args.channel,
+        check_development_acceptance(commit, channel=args.channel, run_id=args.run_id,
                                      tested=os.environ.get('DEVICE_TESTS_CONFIRMED') == 'true')
     check_publication_revision(commit, publication_commit)
     flag = 'PUBLIC_PREVIEW_ENABLED' if args.channel == 'public-preview' else 'PUBLIC_RELEASE_ENABLED'

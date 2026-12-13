@@ -4,6 +4,20 @@
 
 Use `QA-RESULTS.json` from the selected release or the build's `public` folder. Match the version and commit to `build-manifest.json`. Review the public installation run separately. A successful job with `manual-required` records only the stages actually completed.
 
+<a id="stable-build"></a>
+## FlintEye 1.2.0
+
+[Build 49064499190](https://github.com/noguhiro2002/FlintEye/actions/runs/49064499190) produced eight installers and two container archives from commit `f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e`. Of the 36 automated cases, 28 passed every stage. The eight macOS installer cases required manual approval on first launch. The installed app's API and browser interface were not tested in those eight cases.
+
+The `physical_acceptance` field in `QA-RESULTS.json` reflects the build-time status. For the final decision, see `device_acceptance` in `distribution-manifest.json`. The owner accepted all eight [Preview 13 device results](RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results) for this release. No physical checks were repeated on the stable build.
+
+<a id="container-advisories"></a>
+## Container advisories for 1.2.0
+
+On December 13, 2026, Trivy scanned the Debian 13 packages in the [amd64 and arm64 images from build 49064499190](https://github.com/noguhiro2002/FlintEye/actions/runs/49064499190). Both reports list the same 36 distinct CVEs, rated Critical for 3 and High for 33. Each report has 74 package findings because several packages share an advisory. The reports list no fixed package versions. The [CI check](testing/CI_ACCEPTANCE.md) blocks findings with an available fix and retains the others for review.
+
+The three Critical findings concern `libmbedcrypto16` ([CVE-2026-115490](https://security-tracker.debian.org/tracker/CVE-2026-115490), [CVE-2026-116375](https://security-tracker.debian.org/tracker/CVE-2026-116375)) and `libxml2` ([CVE-2026-6653](https://security-tracker.debian.org/tracker/CVE-2026-6653)). These are package-level results. The scan does not establish whether FlintEye invokes the affected code. Review the reports `container-advisories-amd64` and `container-advisories-arm64` and check for distribution updates before deployment.
+
 ## Previous builds
 
 Preview 13 produced eight installers and two container archives. Of 36 build cases, 28 completed every stage and eight macOS cases required first-launch approval. All 14 public installation jobs succeeded. The [device checklist](RELEASE_CHECKLIST_1_2_0.md) separates owner-reported physical tests from automation. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/48934944564) · [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/48944461872)

@@ -335,6 +335,49 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'failed or missing evidence'):
                 release.check_development_acceptance(self.commit, root=root, channel='public-preview')
 
+    def test_preview_13_device_results_are_bound_to_one_approved_build_and_run(self):
+        from unittest.mock import patch
+        root = self.root / 'owner-acceptance'
+        (root / 'packaging').mkdir(parents=True)
+        path = root / 'packaging/acceptance-1.2.0.json'
+        original = {'version': '1.2.0', 'commit': release.PREVIEW_13_BUILD,
+                    'cases': {case: {'status': 'passed', 'evidence': 'Preview 13 ' + case}
+                              for case in release.ACCEPTANCE_CASES}}
+        current = {key: {**item, 'tested_commit': release.PREVIEW_13_BUILD}
+                   for key, item in original['cases'].items()}
+        current['all-native-architectures'] = {'status': 'passed', 'evidence': 'stable CI'}
+        decision = {'method': 'owner-approved-preview-results', 'tested_release': '1.2.0-preview.13',
+                    'tested_commit': release.PREVIEW_13_BUILD, 'retested_on_build': False,
+                    'accepted_on': '2026-12-13', 'build_run_id': '49064499190'}
+        record = {'version': '1.2.0', 'commit': release.STABLE_120_BUILD,
+                  'device_acceptance': decision, 'cases': current}
+
+        def verify(*, run='49064499190', channel='stable'):
+            path.write_text(json.dumps(record))
+            return release.check_development_acceptance(record['commit'], root=root, channel=channel,
+                                                        tested=True, run_id=run)
+
+        with patch('release.subprocess.check_output', return_value=json.dumps(original)) as show:
+            self.assertTrue(verify())
+            show.assert_called_once_with(['git', 'show', release.STABLE_120_BUILD +
+                                          ':packaging/acceptance-1.2.0.json'], cwd=root)
+            with self.assertRaises(ValueError):
+                verify(run='49064499191')
+            with self.assertRaises(ValueError):
+                verify(channel='public-preview')
+            with patch.dict(record, commit='c'*40), self.assertRaises(ValueError):
+                verify()
+            with patch.dict(decision, retested_on_build=True), self.assertRaises(ValueError):
+                verify()
+            with patch.dict(current['lan-mobile'], evidence='new claim'), self.assertRaises(ValueError):
+                verify()
+            with patch.dict(current['all-native-architectures'], status='pending'), self.assertRaises(ValueError):
+                verify()
+            with patch.dict(original['cases']['windows-owner-startup'], status='pending'):
+                show.return_value = json.dumps(original)
+                with self.assertRaises(ValueError):
+                    verify()
+
     def test_actions_rejects_workflow_mismatch_before_distribution(self):
         release.validate_publication_revision(self.commit, 'b'*40, ['docs/INSTALL.md'], workflow_token=True)
         with self.assertRaisesRegex(ValueError, 'GITHUB_TOKEN'):

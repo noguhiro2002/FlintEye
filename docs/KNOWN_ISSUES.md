@@ -6,6 +6,7 @@
 
 - Windows installers have no publisher signature. macOS packages use ad-hoc signing and may need first-launch approval. See [OS confirmation](INSTALL.md#unsigned-packages).
 - Hardware encoders depend on the graphics driver and camera mode. On an M1 Mac with a Logitech C615, the user observed frozen video or horizontal bands at a higher capture setting. Video worked at 1280×720 and 15 fps with VideoToolbox. The cause remains unconfirmed. [Troubleshooting](USER_GUIDE.md#video-encoders)
+- The 1.2.0 Linux images contain Debian packages with [unresolved advisories](INSTALLATION_QA.md#container-advisories). Review the build reports before deployment.
 - A conflicting settings edit stays on screen. Copy any edits you want to keep before discarding the draft and loading the latest settings.
 - The Web UI is in English. A recording timeline and bulk export remain deferred.
 

@@ -2,13 +2,21 @@
 
 [日本語](RELEASE_CHECKLIST_1_2_0.ja.md) · [Development QA](DEVELOPMENT_1_2_0.md) · [LAN trust guide](LAN_ACCESS.md)
 
-**Stable distribution of 1.2.0 requires all eight device gates below and a passing build for every OS and CPU on the same commit.** A failed or untested gate blocks stable promotion. A public UNDER DEVELOPMENT preview may distribute the passing build for testing while physical cases are pending; it must disclose those pending results and must not become Latest.
+**Stable distribution requires eight accepted device results and a passing build for every supported OS and CPU.** Normally the results must cover the same commit. The owner approved one exception for the 1.2.0 build below. A failed or pending gate still blocks publication. A development preview may disclose pending results and must not become Latest.
+
+## 1.2.0 device test build
+
+Use [build 49064499190](https://github.com/noguhiro2002/FlintEye/actions/runs/49064499190) at commit `f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e`. Sign in to GitHub to download `release-bundle` under **Artifacts**. See [local installation](DEVELOPMENT_1_2_0.md#validate-the-one-command-installer-before-publication) for the native package and container commands.
+
+On December 13, 2026, the owner accepted all eight [Preview 13 results](#preview-13-device-results) for this build only. The device tests, including the 24-hour run, were not repeated on the stable build. The [changes since Preview 13](https://github.com/noguhiro2002/FlintEye/compare/b102795cf4b4502188de9d4e3ffbd66c9c3a6e53...f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e) cover the release identity and update channel, help links, UI and installer messages, Compose tags, documentation, packaging checks and tests. Camera capture, encoding and recording logic are unchanged.
+
+The original build's `QA-RESULTS.json` reports the automated checks at build time. The documentation inside the Actions artifact includes the preceding Preview 13 record. For the current device results, use the [acceptance record on main](https://github.com/noguhiro2002/FlintEye/blob/main/packaging/acceptance-1.2.0.json) and verify its commit before interpreting any result.
 
 ## Preview 13 device results
 
 On December 13, 2026, the owner reported that all eight device checks passed on [Preview 13](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.13), commit `b102795cf4b4502188de9d4e3ffbd66c9c3a6e53`. This report covers Windows startup and removal, native controls and accessibility, PC and mobile LAN, cameras and the 24-hour run, Linux and Docker Engine, and Docker Desktop. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/48934944564) · [Public installation checks](https://github.com/noguhiro2002/FlintEye/actions/runs/48944461872)
 
-Use a separate record for the stable build. The tables below are worksheets. The [acceptance record](../packaging/acceptance-1.2.0.json) identifies the tested commit.
+The [acceptance record](../packaging/acceptance-1.2.0.json) identifies the distribution commit and the actual device-test commit separately. The worksheets below are blank templates for direct testing.
 
 ## Use the exact QA build
 
@@ -46,7 +54,7 @@ Verify `SHA256SUMS` and install the package from `release-bundle/public`. Verify
 - [ ] Compare the desktop menu and Dashboard during Stop and Retry Stop. With test data, interrupt recording storage and recover it, then verify Start resumes monitoring. Confirm Force quit stops FlintEye and its child processes while completion is pending.
 - [ ] Quit and verify that the API, child processes and camera indicator stop. Uninstall and confirm a retained-profile reinstall can still use the account, settings and recordings. Check for macOS Screen Recording prompts and verify the FlintEye icon in Finder and the Dock.
 
-## Gate summary
+## Gate summary worksheet
 
 Fill in Pass / Fail / Not tested and evidence only after performing the checks. A checked subitem does not pass the whole gate if another required subitem remains untested.
 

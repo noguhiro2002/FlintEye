@@ -32,7 +32,9 @@ Download the installer for your system from this release's Assets:
 
 Windows packages have no publisher signature. macOS uses an ad-hoc integrity signature without Developer ID signing or notarization. Allow the app on first launch if macOS prompts you. [OS confirmation instructions](INSTALL.md#unsigned-packages)
 
-`QA-RESULTS.json` distinguishes automated installation checks from macOS cases requiring manual approval. See the [device checklist](RELEASE_CHECKLIST_1_2_0.md) for coverage and [known issues](KNOWN_ISSUES.md) for limitations.
+All eight physical-device checks passed on [Preview 13](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.13). The owner accepted those results for this release. These checks were not repeated on the stable build. [Device results and changes](RELEASE_CHECKLIST_1_2_0.md#120-device-test-build)
+
+`QA-RESULTS.json` covers automated checks on the stable build. It identifies macOS cases requiring manual approval. The `device_acceptance` section in `distribution-manifest.json` records the separate device decision. [Known issues](KNOWN_ISSUES.md)
 
 Use `SHA256SUMS` to verify the attached files. `build-manifest.json` records the original build. `distribution-manifest.json` identifies the published files, source and documentation revisions, and container digests. The release includes corresponding sources, license notices and English and Japanese guides.
 
@@ -41,6 +43,8 @@ Use `SHA256SUMS` to verify the attached files. `build-manifest.json` records the
 ## Container
 
 Use `ghcr.io/noguhiro2002/flinteye:1.2.0` for `linux/amd64` or `linux/arm64`. Use `compose.yaml` for Linux Docker Engine or `compose.desktop.yaml` for Docker Desktop. [Docker guide](DOCKER.md)
+
+Review the [container package advisories](INSTALLATION_QA.md#container-advisories) before deploying. The build scan reported 3 Critical and 33 High CVEs with no fixed versions listed.
 
 ## License
 
