@@ -1,9 +1,9 @@
-# Development preview; requires the public GHCR version named below.
-# No login is needed once public; see docs/DOCKER.md.
+# Use the matching published image or set FLINTEYE_IMAGE to a local test image.
+# See docs/DOCKER.md for installation and updates.
 # For a source build, use deploy/compose.dev.yaml.
 services:
   flinteye:
-    image: ${FLINTEYE_IMAGE:-ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11}
+    image: ${FLINTEYE_IMAGE:-ghcr.io/noguhiro2002/flinteye:1.2.0}
     init: true
     restart: unless-stopped
     stop_grace_period: 60s

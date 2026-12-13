@@ -212,11 +212,14 @@ dshow に関する注意:
 - `--bframes 0`: B フレームを無効のままにする（MediaMTX WebRTC に必要）
 - `--dry-run`: 生成された ffmpeg コマンドを出力して終了する
 
-`--encoder auto` を使用すると、スクリプトはプラットフォーム固有のハードウェアエンコーダーを試し、自動的にフォールバックします。
+<a id="encoder-order"></a>
+`--encoder auto` では、FlintEye は設定された FFmpeg が提供するエンコーダーのみを対象とします。候補の順序はホストによって異なります。
 
-- Windows の順序: `h264_qsv` -> `h264_amf` -> `h264_nvenc` -> `libx264`
-- macOS の順序: `h264_videotoolbox` -> `libx264`
-- Linux の順序: `h264_v4l2m2m` -> `h264_nvenc` -> `h264_qsv` -> `h264_amf` -> `libx264`
+- Windows — `h264_qsv` → `h264_amf` → `h264_nvenc` → `h264_mf` → `libx264` → `libopenh264`
+- macOS — `h264_videotoolbox` → `libx264` → `libopenh264`
+- Linux — `h264_v4l2m2m` → `h264_nvenc` → `h264_qsv` → `h264_amf` → `h264_vaapi` → `libx264` → `libopenh264`
+
+[デスクトップパッケージ](../../README.ja.md#video-encoders)には `libx264` が含まれています。その他の選択肢は、プラットフォーム、ビルド、ドライバー、およびデバイスへのアクセスに依存します。Windows では、Quick Sync は NV12 入力フレームを用いた D3D11 ハードウェアセッションを使用します。Linux では、Quick Sync と VA-API にはアクセス可能なレンダーノードが必要です。
 
 プリセットの目安:
 
@@ -281,7 +284,7 @@ python3 -m flinteye_app.workers.uvc_to_rtsp \
 - `dshow ... real-time buffer ... too full`: `--rtbufsize` を増やす（例: `--rtbufsize 512M`）か、`--fps`／解像度を下げてください。
 - カメラが見つからない: お使いの OS セクションのデバイス一覧表示コマンドを再確認してください。
 - 高遅延: `--gop`、解像度、またはビットレートを下げてください。
-- Apple Silicon に関する注意（GPU 対 CPU）: 複数の UVC エンコーダーとマルチビューを同時に実行すると、`h264_videotoolbox` でタイムスタンプの不安定さ（`Non-monotonic DTS`）が発生し、ソフトウェアエンコードより遅くなる場合があります。その場合は、`UVC_ENCODER=libx264` と `MV_ENCODER=libx264`（および必要に応じて `UVC_LATENCY_PRESET=normal`、`MV_LATENCY_PRESET=normal`）を設定すると、より安定した低遅延動作が得られます。ソフトウェアエンコード使用時は CPU 使用率を監視してください。
+- Apple Silicon で USB ストリームが停止したり帯状の乱れが表示されたりする場合は、1280×720・15 fps を試し、USB 接続を比較してください。同じモードを `h264_videotoolbox` と `libx264` で確認してください。通常のバッファリングにする場合は、`UVC_LATENCY_PRESET` を未設定のままにしてください。マルチビューでは `MV_LATENCY_PRESET=normal` も指定できます。[その他のトラブルシューティング](../USER_GUIDE.ja.md#video-encoders)
 - RTSP トランスポートは TCP のままにしてください（スクリプトですでに設定済みです）。
 - Live View サムネイルに関する注意: UI はすでに各カメラに対して API スナップショットエンドポイント（`GET /api/v1/cameras/{camera_id}/snapshot`）を使用しています。手動で 1 つずつ API を呼び出す方が安定して見えるのは、同時スナップショット負荷が減るためです。
 - `/snapshot` または Live View サムネイルが散発的に失敗する場合は、まず `SNAPSHOT_TIMEOUT_SEC` を増やしてください（例: `3.0` -> `8.0`）。スナップショットのキャプチャはデコード可能なフレームを待機するため、長い GOP／遅いキーフレーム／不安定な IP カメラではタイムアウトを超えることがあります。

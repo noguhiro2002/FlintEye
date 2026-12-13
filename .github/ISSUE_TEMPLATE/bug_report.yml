@@ -1,10 +1,10 @@
 name: Bug report
-description: Report a reproducible problem in this development version
+description: Report a reproducible problem in FlintEye
 body:
   - type: markdown
     attributes:
       value: |
-        FlintEye is under development. Check the known issues first. Do not include passwords, setup tokens, private camera URLs or footage. Report vulnerabilities privately through the Security tab.
+        Check the [known issues](https://github.com/noguhiro2002/FlintEye/blob/main/docs/KNOWN_ISSUES.md) first. Do not include passwords, setup tokens, private camera URLs or footage. Report vulnerabilities privately through the Security tab.
   - type: input
     id: version
     attributes:
@@ -27,6 +27,7 @@ body:
         - Source checkout
         - Local installer build
         - GitHub Actions artifact
+        - Published stable installer
         - Published preview installer
         - Docker
   - type: textarea

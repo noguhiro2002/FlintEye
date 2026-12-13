@@ -81,7 +81,7 @@ export function ApiAccess({api}: {api: ApiClient}) {
       </>}
       <pre>{'curl --fail-with-body -H "Authorization: Bearer $FLINTEYE_API_KEY" "' + statusUrl + '"'}</pre>
       <p className="field-help">
-        For equipment events, use the token in Settings → Recording → Event recordings.
+        For equipment events, use the token in Settings → Advanced → Integrations &amp; API → Event recordings.
         {" "}<a href="https://github.com/noguhiro2002/FlintEye/blob/main/docs/advanced/API.md#rest-api-keys" target="_blank" rel="noreferrer">API reference</a>
       </p>
     </div>

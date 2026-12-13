@@ -18,6 +18,17 @@ class ReleaseUpdateTests(unittest.TestCase):
         self.assertGreater(release_key('1.1.2'), release_key('1.1.2-preview.999'))
         self.assertFalse(self.result([published('v1.1.2-preview.1')])['available'])
 
+    def test_upgrade_last_preview_to_stable_with_the_same_package_version(self):
+        releases = [published('v1.2.0-preview.13'), published('v1.2.0')]
+        result = self.result(releases, current='1.2.0-preview.13')
+        self.assertTrue(result['available'])
+        self.assertEqual(result['version'], 'v1.2.0')
+        self.assertTrue(result['url'].endswith('/tag/v1.2.0'))
+        releases.append(published('v1.2.1-preview.1'))
+        result = self.result(releases, current='1.2.0', channel='stable')
+        self.assertFalse(result['available'])
+        self.assertEqual(result['version'], 'v1.2.0')
+
     def test_stable_channel_never_offers_preview(self):
         result = self.result([published('v1.1.3-preview.1'), published('v1.1.2')], '1.1.2', 'stable')
         self.assertFalse(result['available'])

@@ -95,7 +95,7 @@ def lan_media_patch(config) -> dict:
 
 def lan_guide_url() -> str:
     from flinteye_app.build_info import build_info
-    commit = build_info().get('commit') or 'codex/1.2.0-preview'
+    commit = build_info().get('commit') or 'main'
     return f'https://github.com/noguhiro2002/FlintEye/blob/{commit}/docs/LAN_ACCESS.md'
 
 

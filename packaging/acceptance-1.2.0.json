@@ -3,36 +3,36 @@
   "commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53",
   "cases": {
     "windows-owner-startup": {
-      "status": "pending",
-      "evidence": "WinError 2 requires owner retest"
+      "status": "passed",
+      "evidence": "Owner reported windows-owner-startup passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "windows-owner-removal": {
-      "status": "pending",
-      "evidence": "Error 32 requires owner retest"
+      "status": "passed",
+      "evidence": "Owner reported windows-owner-removal passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "native-menus-and-accessibility": {
-      "status": "pending",
-      "evidence": "Windows, Mac and Linux native controls"
+      "status": "passed",
+      "evidence": "Owner reported native-menus-and-accessibility passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "lan-pc": {
-      "status": "pending",
-      "evidence": "Separate PCs, trust, roles, video and reboot"
+      "status": "passed",
+      "evidence": "Owner reported lan-pc passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "lan-mobile": {
-      "status": "pending",
-      "evidence": "iPhone, iPad and Android"
+      "status": "passed",
+      "evidence": "Owner reported lan-mobile passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "physical-cameras-and-long-run": {
-      "status": "pending",
-      "evidence": "On the reported Windows x64 PC with Intel Iris Xe, the Preview 12 bundled FFmpeg encoded eight synthetic 1920x1080 NV12 frames in a D3D11 QSV hardware session. Physical-camera and long-run testing with the Preview 13 installer remains pending."
+      "status": "passed",
+      "evidence": "Owner reported physical-cameras-and-long-run passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "linux-native-and-docker": {
-      "status": "pending",
-      "evidence": "OS install/update/remove and Docker lifecycle"
+      "status": "passed",
+      "evidence": "Owner reported linux-native-and-docker passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "docker-desktop-host-video": {
-      "status": "pending",
-      "evidence": "Host browser and WebRTC"
+      "status": "passed",
+      "evidence": "Owner reported docker-desktop-host-video passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
     },
     "all-native-architectures": {
       "status": "passed",

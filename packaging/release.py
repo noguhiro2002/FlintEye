@@ -10,7 +10,8 @@ import shutil
 import subprocess
 import zipfile
 
-from release_lib import ARCHES, REPOSITORY, ROOT, digest, package_names, version, release_identity
+from check_docs import link_errors
+from release_lib import ARCHES, IMAGE, REPOSITORY, ROOT, digest, package_names, version, release_identity
 from lifecycle_report import collect as collect_lifecycle, required_matrix, validate as validate_lifecycle
 
 ACCEPTANCE_CASES = {'windows-owner-startup', 'windows-owner-removal', 'native-menus-and-accessibility',
@@ -42,7 +43,7 @@ def check_development_acceptance(commit: str, *, root=ROOT, channel: str = 'stab
 
 
 def render_installation_documentation(name: str, text: str, previous: str, selected: str) -> str:
-    """Pin active guide examples to this preview without renumbering fix history."""
+    """Pin the active install examples without renumbering historical fixes or native files."""
     guides = {'README.md', 'README.ja.md'} | {
         'docs/' + base + suffix + '.md'
         for base in ('INSTALL', 'DOCKER', 'RELEASING', 'DEVELOPMENT_1_2_0')
@@ -50,36 +51,65 @@ def render_installation_documentation(name: str, text: str, previous: str, selec
     }
     if name not in guides or previous == selected:
         return text
+    if '-preview.' not in previous:
+        # The numeric version is also part of package names, backups and historical records.
+        channel = 'preview' if '-preview.' in selected else 'stable'
+        if name.startswith('docs/RELEASING'):
+            return text
+        text = text.replace(f'FlintEye {previous} · stable', f'FlintEye {selected} · {channel}')
+        return re.sub(
+            r'(releases/download/v|ghcr\.io/noguhiro2002/flinteye:|--version |-Version |'
+            r'`v|\*\*(?:FlintEye )?)' + re.escape(previous) + r'(?![\w.-])',
+            lambda match: match[1] + selected, text)
     paragraphs = []
     for paragraph in text.split('\n\n'):
         # This paragraph records the version that first fixed screen discovery.
         if name.startswith('docs/INSTALL.') and 'Capture screen' in paragraph and 'Screen Recording' in paragraph:
             paragraphs.append(paragraph)
             continue
-        if name.startswith('docs/RELEASING') and previous in paragraph:
+        if name.startswith('docs/RELEASING') and previous in paragraph and '-preview.' in selected:
             paragraph = paragraph.replace('`' + previous.rsplit('.', 1)[1] + '`',
                                           '`' + selected.rsplit('.', 1)[1] + '`')
         paragraphs.append(paragraph.replace(previous, selected))
     return '\n\n'.join(paragraphs)
 
 
-def write_documentation(destination: Path, *, release: str | None = None) -> None:
-    """Keep publication notes current, with reproducible bytes across both phases."""
-    previous = None
-    if release is not None:
-        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*', release):
-            raise ValueError('Expected an exact development preview for documentation')
-        match = re.search(r'\b[0-9]+\.[0-9]+\.[0-9]+-preview\.[1-9][0-9]*\b',
-                          (ROOT/'README.md').read_text())
-        if not match:
-            raise ValueError('Cannot identify the README recommended preview for documentation')
-        previous = match[0]
+def render_notes(text: str, release: str, *, status: str = '', metadata: str = '') -> str:
+    """Keep the checked-in notes readable, adding build details at publication."""
+    heading = f'# FlintEye v{version()}'
+    marker = '<!-- build-metadata -->'
+    if text.splitlines().count(heading) != 1 or text.count(marker) != 1:
+        raise ValueError('Release notes must identify the application version and metadata location')
+    title = f'# FlintEye v{release}' + (' — ' + status if status else '')
+    text = text.replace(heading, title, 1).replace(marker + '\n\n', metadata.rstrip() + '\n\n' if metadata else '')
+    text = text.replace(f'`v{version()}`', f'`v{release}`')
+    image = IMAGE + ':'
+    text = text.replace(image + version() + '`', image + release + '`')
+    if marker in text or re.search(r'@[A-Z_]+@', text):
+        raise ValueError('Unresolved release note placeholder')
+    return text
+
+
+def write_documentation(destination: Path, *, release: str | None = None,
+                        notes: dict[str, str] | None = None) -> None:
+    """Build a self-contained archive reproducibly across both publication phases."""
+    release = release or release_identity()[0]
+    pattern = r'[0-9]+\.[0-9]+\.[0-9]+(?:-preview\.[1-9][0-9]{0,5})?'
+    if not re.fullmatch(pattern, release):
+        raise ValueError('Expected an exact release or preview version for documentation')
+    readme = (ROOT/'README.md').read_text()
+    versions = set(re.findall(r'releases/download/v(' + pattern + r')/', readme))
+    if len(versions) != 1:
+        raise ValueError('Expected one recommended Quick Install version in README')
+    previous = versions.pop()
+
     paths = [ROOT / name for name in ('README.md', 'README.ja.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md')]
     paths += sorted((ROOT / 'docs').rglob('*.md'))
-    paths += [ROOT/'packaging/acceptance-1.2.0.json']
+    paths += [ROOT/'packaging'/name for name in ('acceptance-1.2.0.json', 'nfpm.yaml', 'stop_windows.ps1')]
     paths += sorted((ROOT / '.github').glob('*.md'))
     paths += sorted(p for p in (ROOT / 'images').rglob('*') if p.is_file())
     paths.append(ROOT / 'flinteye_app/fonts/OFL.txt')
+    documents = {}
     with zipfile.ZipFile(destination, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(paths):
             if path.is_symlink():
@@ -89,10 +119,20 @@ def write_documentation(destination: Path, *, release: str | None = None) -> Non
             info.external_attr = 0o100644 << 16
             info.compress_type = zipfile.ZIP_DEFLATED
             data = path.read_bytes()
-            if release is not None and path.suffix == '.md':
+            if notes and info.filename in notes:
+                data = notes[info.filename].encode('utf-8')
+            elif info.filename in ('docs/RELEASE_NOTES.md', 'docs/RELEASE_NOTES.ja.md'):
+                data = render_notes(data.decode('utf-8'), release).encode('utf-8')
+            elif path.suffix == '.md':
                 data = render_installation_documentation(path.relative_to(ROOT).as_posix(),
                                                         data.decode('utf-8'), previous, release).encode('utf-8')
+            if path.suffix == '.md':
+                documents[info.filename] = data.decode('utf-8')
             archive.writestr(info, data, compresslevel=9)
+        files = set(archive.namelist())
+        errors = link_errors(documents, files.__contains__)
+        if errors:
+            raise ValueError('Broken documentation archive links:\n' + '\n'.join(errors))
 
 
 def validate_publication_revision(build_commit: str, publication_commit: str, changed_paths: list[str],
@@ -175,12 +215,12 @@ def assemble(source: Path, destination: Path, commit: str, lifecycle: Path | Non
         text = re.sub(r'\]\(([^)\s]+\.md(?:#[^)\s]+)?)\)',
                       lambda m: f'](https://github.com/{REPOSITORY}/blob/{commit}/docs/{m[1]})', text)
         (public / name).write_text(text)
-    write_documentation(public / 'documentation.zip')
+    write_documentation(public / 'documentation.zip', release=release_value)
     (public / 'RELEASE-NOTES.md').write_text(
-        f'# FlintEye {v}\n\nSource commit: `{commit}`\n\n'
+        f'# FlintEye {release_value}\n\nSource commit: `{commit}`\n\n'
         'Desktop installers include Python, the browser UI, FFmpeg and MediaMTX.\n'
         'Quit FlintEye before upgrading. Settings and recordings are retained.\n'
-        'Windows/macOS packages are unsigned. Follow the documented per-app OS confirmation.\n'
+        'Windows packages are unsigned. macOS uses ad-hoc signing without notarization.\n'
         'Source archives and notices below cover bundled third-party components.\n'
         'Read the installation, server and licensing guides in the repository before deployment.\n')
     (public / 'SHA256SUMS').write_text(''.join(
@@ -205,7 +245,10 @@ def verify(destination: Path, commit: str | None = None) -> dict:
         raise ValueError('Unexpected or missing files in the release bundle')
     required = {'public/' + name for name in required_assets(version())}
     required.update('containers/container-' + arch + '.tar.gz' for arch in ARCHES)
-    required.update('public/' + name for name in ('install.sh', 'install.ps1', 'SHA256SUMS', 'compose.yaml', 'LICENSE', 'documentation.zip', 'ACCEPTANCE.ja.md'))
+    required.update('public/' + name for name in (
+        'install.sh', 'install.ps1', 'SHA256SUMS', 'compose.yaml', 'compose.desktop.yaml',
+        'LICENSE', 'THIRD_PARTY_NOTICES.md', 'documentation.zip', 'ACCEPTANCE.md', 'ACCEPTANCE.ja.md',
+    ))
     required.add('public/QA-RESULTS.json')
     if not required.issubset(files):
         raise ValueError('Incomplete release bundle')

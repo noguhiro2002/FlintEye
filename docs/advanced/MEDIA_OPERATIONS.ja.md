@@ -33,6 +33,7 @@ python -m flinteye_app.workers.multiview_to_rtsp --env-file ".env"
 - `MV_TILE_COUNT=4` (2..32)
 - `MV_CANVAS_WIDTH`, `MV_CANVAS_HEIGHT`, `MV_GRID_COLUMNS`
 - `MV_SLOT_POSITIONS` およびオプションのビューごとの `MV_VIEW_1_SLOT_POSITIONS`
+- `MV_ENCODER=auto` でH.264を自動選択、または `MV_ENCODER=libx264` でソフトウェアエンコード。[エンコーダーの選択順](CAMERA_TOOLS.ja.md#encoder-order)
 - `MV_FPS`, `MV_LATENCY_PRESET=low|normal`, `MV_QUALITY_PRESET`, `MV_BITRATE`, `MV_MAXRATE`, `MV_BUFSIZE`, `MV_GOP`, `MV_BFRAMES`
 - `MV_INPUT_STALL_TIMEOUT_SEC=15` (RTSP入力ストールタイムアウトを無効にするには `0` を設定)
 - `MV_INPUT_STALL_TIMEOUT_OPTION=auto|rw_timeout|stimeout|timeout|none`

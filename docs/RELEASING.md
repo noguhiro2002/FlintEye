@@ -6,7 +6,7 @@
 
 ## Source-first public development
 
-The public history begins with a single **1.1.1 source snapshot**. The current development preview is **`v1.2.0-preview.11`**. Public development previews require a successful complete build and reviewed licenses/sources. Stable distribution additionally requires the physical-device acceptance checks below. Keep old private installers and locally emulated builds outside public releases. Clone the public repository into a new directory if you still have a checkout with the old private history.
+The public history begins with the 1.1.1 source snapshot. Use [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases) for published versions. Keep old private installers and emulated builds outside public releases.
 
 Normal pushes run **Distribution checks**. A push to `main` that changes application, frontend, dependency, container or selected packaging/build inputs also starts **Build release**, which creates desktop installers, tested container archives, and an assembled `release-bundle` in Actions. Run it manually for other rebuilds of the same version. On a public repository readers can access the logs and download artifacts after signing in to GitHub. Only **Publish tested release** uploads approved assets to Releases and GHCR. Keep camera credentials, recordings and personal profiles out of CI inputs and logs.
 
@@ -128,11 +128,15 @@ Do not put credentials, runtime configuration or recordings in that cache.
 
 ## Publish the tested build
 
-Run **Publish tested release** from the current default branch after the complete build passes. Select the successful complete build run, `public-preview`, and the number from its embedded version (`11` for `1.2.0-preview.11`). Keep the build run ID and publication commit fixed across both phases. License/source review and the matching enable flag are required. Report device acceptance accurately when selecting the checkbox.
+For 1.2.0 set `VERSION` and `RELEASE_VERSION` to `1.2.0` and `RELEASE_CHANNEL` to `stable`. Run the complete build on `main`. After all checks pass, record the build SHA and results in `packaging/acceptance-1.2.0.json`. Keep the build run ID and publication commit fixed for both phases.
 
-The build commit remains the source of truth for installers, container labels and the release tag. A newer publication commit may only change README files, Markdown under `docs/`, Compose, the release-publishing scripts/workflow, or their focused tests. Changes to application code, dependencies, native build inputs, command installer scripts, images or LICENSE require a new complete build. Both commit identities are recorded in the distribution manifest. Updated documentation is packaged reproducibly so the prepare and publish checksums agree. Stable publication also requires a stable embedded identity and a complete build; a preview is not renamed into a stable release.
+For a stable release, enable `PUBLIC_RELEASE_ENABLED`, select `stable` in **Publish tested release**, and confirm the reviewed licenses, sources and device results. The preview number is ignored. Run `prepare`, check the draft assets and GHCR digests, then run `publish` with the same inputs. Restore the previous flag value afterward. Confirm GitHub Latest and the GHCR `latest` digest, and review all 14 public installation jobs.
 
-The attached `documentation.zip` pins active installation examples to the preview being published. Historical fix notes and the original source archive keep their original versions. The main README recommendation changes only after the anonymous public-installation checks have been reviewed. Keep the publication commit fixed across prepare and publish so the documentation checksums remain identical.
+For a public preview, select `public-preview` and the number embedded in the build. Set the preview flag and report the device results accurately.
+
+The build commit remains the source of truth for installers, container labels and the release tag. A newer publication commit may only change the root READMEs, Markdown under `docs/`, the acceptance record, root `compose.yaml`, the release-publishing scripts/workflow, or their focused tests. Changes to application code, dependencies, native build inputs, command installer scripts, images or LICENSE require a new complete build. Both commit identities are recorded in the distribution manifest. Updated documentation is packaged reproducibly so the prepare and publish checksums agree. Stable publication also requires a stable embedded identity and a complete build; a preview is not renamed into a stable release.
+
+The attached `documentation.zip` must use the selected release for installation examples and keep historical results tied to their original versions. Check both languages and all links in the archive. Keep the publication revision fixed across both phases.
 
 GitHub's `GITHUB_TOKEN` cannot create a release for a tested commit whose workflow files differ from the current default branch. The guard rejects that case before uploading images. Prefer a complete build after workflow changes. If images were already uploaded by an interrupted publication, a maintainer can complete the release using their authorized account: reconstruct the files from the original build and publication commit, require every checksum to match the saved `distribution-receipt`, verify the existing container digests, and publish the release against the original build commit. Do not overwrite versioned images or add a broader personal token to CI. Look up drafts through the authenticated release list or release ID; the tag endpoint returns published releases only. [GitHub release API and permissions](https://docs.github.com/en/rest/releases/releases).
 
@@ -142,7 +146,7 @@ Existing tags, installer contents and versioned image tags are never overwritten
 
 ## User updates
 
-Preview desktop builds check published previews and stable releases using their full version; stable builds ignore previews. An update link points to the exact tag. Source snapshots are updated from Git. Users install manually after stopping monitoring.
+Preview desktop builds check published previews and stable releases using their full version; stable builds ignore previews. An update link points to the exact tag. Source snapshots are updated from Git. Desktop users quit FlintEye and install updates manually.
 Docker administrators change the image version and run `docker compose pull` followed by `docker compose up -d`.
 Retain previous release artifacts and document any configuration migration/rollback requirements.
 

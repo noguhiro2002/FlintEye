@@ -131,7 +131,7 @@ Run the matching command from the original deployment directory or checkout root
 
 Wait for the command to finish so recordings can finalize. It removes the containers and their owned processes, including FastAPI, FFmpeg and MediaMTX. Named volumes and bind-mounted recordings remain. Do not add `--volumes` / `-v` for a normal uninstall.
 
-The downloaded image stays cached after `down`. To reclaim that space, optionally remove only the FlintEye image you used, for example `docker image rm ghcr.io/noguhiro2002/flinteye:1.2.0-preview.11`, or `docker image rm flinteye:development` for the development image. Adjust the version to your installed tag; do not force removal if another container uses it. Docker itself and images/layers used by other applications stay installed. Keep the Compose files and `.env` for a later reinstall; remove them only if you no longer need the deployment definition.
+The downloaded image stays cached after `down`. To reclaim that space, optionally remove only the FlintEye image you used, for example `docker image rm ghcr.io/noguhiro2002/flinteye:1.2.0`, or `docker image rm flinteye:development` for the development image. Adjust the version to your installed tag; do not force removal if another container uses it. Docker itself and images/layers used by other applications stay installed. Keep the Compose files and `.env` for a later reinstall; remove them only if you no longer need the deployment definition.
 
 ## systemd
 
@@ -141,7 +141,7 @@ For the system service in the server guide:
 sudo systemctl disable --now flinteye
 ```
 
-Wait for shutdown. Remove the manually installed `/etc/systemd/system/flinteye.service` and any drop-ins you created for this service, then reload systemd:
+Wait for shutdown. If present, remove only the manually installed `/etc/systemd/system/flinteye.service` and drop-ins you created. The package manager removes `/usr/lib/systemd/system/flinteye.service` with the DEB or RPM. Reload systemd after manual changes.
 
 ```sh
 sudo systemctl daemon-reload
@@ -180,13 +180,13 @@ Uninstalling the server does not remove the certificate you trusted on other com
 
 ## Which builds contain this change?
 
-Preview 10 includes these shutdown and removal fixes. Older downloaded installers retain their original behavior. Check the complete release version and source commit in **Information**. The [M1 build guide](LOCAL_MACOS_BUILD.md) can also build the current committed source without GitHub Actions.
+FlintEye 1.2.0 includes these shutdown and removal fixes. Older downloaded installers retain their original behavior. Check the complete release version and source commit in **Information**. The [M1 build guide](LOCAL_MACOS_BUILD.md) can also build the current committed source without GitHub Actions.
 
 Automated checks cover owned-process cleanup, an exited worker with a surviving child, Windows job ownership under Wine, and the installed-bundle shutdown request. Wine does not replace a real Windows uninstall test. Verify quit, camera release and restart on each target device; check that unrelated applications remain running and that uninstall retains accounts and recordings.
 
 On macOS, the normal Quit action from the Dock also goes through this shutdown sequence. Force Quit and operating-system termination are separate cases; the normal Quit path is the one to use when testing camera release.
 
 
-## 1.2.0 development removal
+## Windows maintenance and recovery
 
-Windows Settings uses a maintenance launcher that excludes duplicate removal for one installation, requests normal recording completion, checks locks on uninstall data and then runs the uninstaller. Forced termination is not the default. Failure leaves a diagnostic in the default data folder and offers a safe retry. Another program’s lock must not be removed by deleting unins000.dat or killing unrelated processes. The owner’s reported Error 32 still requires real-machine retest. Product-owned Firewall rules are removed with explicit UAC approval; refusal interrupts removal so residual access is not concealed. Client certificate trust must be removed on each viewing device. Settings and recordings remain by default; explicit deletion targets the default data directory only. [LAN trust removal](LAN_ACCESS.md)
+Windows Settings uses a maintenance launcher that excludes duplicate removal for one installation, requests normal recording completion, checks locks on uninstall data and then runs the uninstaller. Forced termination is not the default. Failure leaves a diagnostic in the default data folder and offers a safe retry. Another program’s lock must not be removed by deleting unins000.dat or killing unrelated processes. Product-owned Firewall rules are removed with explicit UAC approval; refusal interrupts removal so residual access is not concealed. Client certificate trust must be removed on each viewing device. Settings and recordings remain by default; explicit deletion targets the default data directory only. [LAN trust removal](LAN_ACCESS.md)

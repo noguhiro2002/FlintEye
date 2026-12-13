@@ -14,7 +14,7 @@
 <a id="rest-api-keys"></a>
 ## REST API キー
 
-ローカル認証の管理者でサインインし、**Settings → Advanced → Integrations & API → API access** を開きます。連携先の名前と権限を指定し、キーを発行します。発行時に表示されるキーをコピーして、連携先で保管してください。Settings で発行済みの名前、権限、失効状態を確認できます。キーをなくした場合は失効させ、再発行します。
+ローカル認証の管理者でサインインし、**Settings → Advanced → Integrations & API → API access** を開きます。連携先の名前と権限を指定し、キーを発行します。発行時に表示されるキーをコピーして、連携先で保管してください。キーが非表示になった後も、Settings で名前、権限、失効状態を確認できます。紛失したキーや未使用のキーは失効させ、必要に応じて新しいキーを発行します。
 
 どちらの権限でも、`/api/v1` 以下の次のパスに GET でアクセスできます。
 
@@ -30,8 +30,21 @@ curl --fail-with-body \
 
 別の端末から接続するときは、サーバーの稼働中の HTTPS アドレスを使い、接続元で CA を信頼します。無効・失効済みのキーは HTTP 401、キーの権限で許可されていない操作は HTTP 403 が返ります。[LAN 接続と証明書の手順](../LAN_ACCESS.ja.md)
 
+<a id="11-unified-camera-orchestrator-api-uvc--multiview--mediamtx"></a>
+
+## 11. FlintEye API（UVC / MultiView / MediaMTX）
+
+`flinteye_app/orchestrator_api.py` は、以下を制御するための単一の REST API を提供します。
+
+- カメラごとの UVC インジェストプロセス（`flinteye_app/workers/uvc_to_rtsp.py`）
+- カメラごとの IP カメラインジェストプロセス
+- マルチビュー合成プロセス（`flinteye_app/workers/multiview_to_rtsp.py`）
+- MediaMTX サービス（Windows サービス / systemd / launchd / direct / external モード）
+- ランタイム設定の永続化（`runtime.json`）
+- スナップショットのキャプチャおよびストリームアドレスの取得
+
 <a id="equipment-recording-events"></a>
-## 設備の異常を受け付けて直前の映像を保存する
+### 設備のイベント録画
 
 [Settings → Advanced → Integrations & API → Event recordings](../USER_GUIDE.ja.md#event-recordings) でイベント録画を有効にし、専用トークンを取得します。FlintEye を動かしている端末からはローカルの HTTP、別端末からは証明書を信頼済みの LAN HTTPS アドレスを使います。
 
@@ -43,30 +56,11 @@ curl --fail-with-body http://127.0.0.1:18080/api/v1/recording-events \
   --data '{"camera_ids":["press-03","workbench"],"occurred_at":"2026-11-22T10:35:23+09:00","lookback_sec":45,"label":"Press 03 alarm"}'
 ```
 
-`camera_ids` には、管理者として `GET /api/v1/cameras` で確認した ID を 1 件以上指定します。`occurred_at` には UTC オフセット付きの ISO 8601 時刻を指定します。省略時は FlintEye での受信時刻です。この例では 10:34:38 から 10:35:23 までを保存します。通信を再試行するときに同じ `Idempotency-Key` と同じ内容を送ると、最初に受け付けたイベントが返ります。キーが同じで内容が異なる場合は HTTP 409 が返ります。
+`camera_ids` には、管理者として `GET /api/v1/cameras` で確認した ID を 1 件以上指定します。`occurred_at` にはオフセットまたは `Z` 付きの ISO 8601 時刻を指定します。省略時は受信時刻が使われます。この例では 10:34:38 から 10:35:23 までが対象区間です。通信を再試行するときに同じ `Idempotency-Key` と同じ内容を送ると、最初に受け付けたイベントが返ります。キーが同じで内容が異なる場合は HTTP 409 が返ります。
 
-HTTP 202 が返ったら、応答の ID を使い `GET /api/v1/recording-events/{event_id}` で状態を確認できます。機器側では送信時と同じトークンを使います。映像を確認するにはブラウザでサインインし、**Recordings → Event recordings** を開きます。
+`202 Accepted` でイベント ID が返ります。イベントトークンを使って `GET /api/v1/recording-events/{event_id}` をポーリングするか、閲覧者または管理者セッションで **Recordings → Event recordings** を開いて状態を確認できます。`ready` は指定区間を保存したことを、`partial` は一部の映像が欠けていたことを、`unavailable` は該当する完了済み映像がなかったことを意味します。`waiting_recording` は現在のセグメントが閉じるまで続く場合があります。`waiting_storage` は元の保存先が再接続されるか空き容量が確保されると再開します。待機中のイベントは管理者が取り消せます。
 
-| API の状態 | 意味 |
-| --- | --- |
-| `waiting_recording` | 対象の録画セグメントが閉じるのを待っています。 |
-| `waiting_storage` | 保存先を再接続するか空き容量を確保すると再開します。 |
-| `ready` | 指定区間を保存しました。切り出しの境界は映像のフレーム単位です。 |
-| `partial` / `unavailable` | 一部だけ保存できたか、該当する完了済み録画がありませんでした。 |
-
-待機中のイベントは管理者が取り消せます。イベント一覧の情報は FlintEye のプロファイルに保存されます。バックアップにはプロファイルとイベント録画のフォルダーを含めてください。
-
-<a id="11-unified-camera-orchestrator-api-uvc--multiview--mediamtx"></a>
-## 11. FlintEye API（UVC / MultiView / MediaMTX）
-
-`flinteye_app/orchestrator_api.py` は、以下を制御するための単一の REST API を提供します。
-
-- カメラごとの UVC インジェストプロセス（`flinteye_app/workers/uvc_to_rtsp.py`）
-- カメラごとの IP カメラインジェストプロセス
-- マルチビュー合成プロセス（`flinteye_app/workers/multiview_to_rtsp.py`）
-- MediaMTX サービス（Windows サービス / systemd / launchd / direct / external モード）
-- ランタイム設定の永続化（`runtime.json`）
-- スナップショットのキャプチャおよびストリームアドレスの取得
+イベントトークンではイベントの送信と状態の参照ができます。メディアの再生やダウンロードにはサインインが必要です。アーカイブには映像のフレーム境界で切り出された独立したクリップが含まれます。キューとアーカイブのインデックスは FlintEye のプロファイルに保持されます。一覧からの再生を維持するため、プロファイルとイベントフォルダーを一緒にバックアップしてください。
 
 <a id="111-install-dependencies"></a>
 
@@ -174,7 +168,7 @@ python3 -m tools.manage_auth init-local --runtime-file runtime.json
 
 認証なしで利用できるエンドポイントには `GET /api/v1/health` と `GET /api/v1/status` があります。
 
-既定の `AUTH_PROVIDER=local` では、サインイン済みのセッションで保護された操作を利用します。匿名の閲覧を許可するかは `AUTH_VIEWER_AUTH_REQUIRED` で指定します。設定変更には管理者セッションが必要です。
+既定の `AUTH_PROVIDER=local` では、サインイン済みのセッションで保護された操作を利用します。匿名の閲覧を許可するかは `AUTH_VIEWER_AUTH_REQUIRED` で指定します。設定変更および制限のない管理操作には管理者セッションが必要です。
 
 [REST API キー](#rest-api-keys)は、上記の監視操作と情報取得の範囲で使います。機器のイベントには専用トークンを使います。`legacy_token` モードでは `API_ADMIN_TOKEN` と `API_VIEWER_TOKEN` を Bearer 認証に使い、閲覧の認証は `API_VIEWER_AUTH_REQUIRED` で指定します。
 
@@ -216,6 +210,14 @@ API サーバーが稼働している場合:
 
 <a id="116-主なエンドポイント"></a>
 ### 11.7 主なエンドポイント
+
+この一覧では主な操作を抜粋して紹介しています。完全なスキーマは、稼働中サーバーの `/docs` または `/openapi.json` を参照してください。
+
+- `GET /api/v1/build` は、サインイン済みの閲覧者および管理者に対し、`version`、`release`、`channel`、`commit`、`dirty` を返します。完全なリリース表記により、プレビュー版と安定版ビルドを区別できます。
+- `GET /api/v1/updates` は、管理者向けに選択中のチャンネルを確認します。成功した応答は 6 時間キャッシュされます。`GET /api/v1/diagnostics` は、管理者向けの診断アーカイブをダウンロードします。
+- `GET /api/v1/status/monitoring` は、現在の監視状態を返します。管理者は起動時の設定に `GET /api/v1/monitoring/preferences` および `PATCH /api/v1/monitoring/preferences` を使用できます。
+- `GET /api/v1/encoders` には管理者権限が必要です。保存済みの USB カメラには `target=uvc&camera_id=uvc_cam1`、合成映像には `target=multiview` を指定します。任意の `width` と `height` でテストサイズを選択できます。再テストするには `refresh=true` を指定します。`items` には使用可能なエンコーダー一覧が、`active` には準備完了したストリームパスと報告されたエンコーダーの対応が含まれます。ストリームの起動中は `active` マップが空になる場合があります。
+- `GET /api/v1/recording-events/settings` と `PUT /api/v1/recording-events/settings` は管理者向けの操作です。イベントトークンでは `POST /api/v1/recording-events` と個別のイベント状態取得が認可されます。サインイン済みの閲覧者は `GET /api/v1/recording-events` を使用できます。[イベント API](#equipment-recording-events)
 
 - `camera_id` には `GET /api/v1/cameras` の保存済み `id` を使います。設定変更後は MediaMTX の `path` と異なる場合があります。
 - `GET /api/v1/health`

@@ -6,7 +6,7 @@ This procedure builds the current committed source on an Apple Silicon Mac witho
 
 The result is a local test build. Nothing is uploaded, published, installed into Applications, or changed in your existing FlintEye data. Existing GitHub installers remain unchanged. This procedure targets your own Mac; it does not establish compatibility with every supported macOS version.
 
-Build the current Preview 10 source from `main`. Record the source commit printed by the build and use an isolated test profile.
+Build the committed source from `main` or check out the published tag to reproduce a particular version. Record the commit printed by the build and use an isolated test profile.
 
 ## 1. Prepare the Mac once
 
@@ -112,9 +112,7 @@ Check that `runtime.json` appears in the new folder and use `http://127.0.0.1:18
 
 Windows, macOS, Linux packages, Docker and source installations use the same `frontend/src` interface. The old oversized panel has been removed there for all platforms. The native bundle builder and Docker builder both rebuild that interface from source.
 
-Preview 10 includes these interface changes. Older downloaded installers and previously built Docker images retain their own interface; install the matching Preview 10 package or image to update. This M1 procedure produces only an ARM64 macOS DMG. For Windows and Linux, use their [native build procedures](RELEASING.md#local-native-build).
-
-Preview 10 also suppresses console windows for camera discovery, thumbnail updates and other background media processes on Windows while preserving their error output. Earlier installers retain their original behavior.
+Rebuild or install the matching package to pick up UI changes. This procedure produces an ARM64 macOS DMG. For Windows and Linux, see [native builds](RELEASING.md#local-native-build).
 
 The current source also includes [complete shutdown and uninstall fixes](STOP_AND_UNINSTALL.md). The installed-bundle test requests shutdown and checks that the API and MediaMTX listening ports close. On your Mac, additionally choose **Quit FlintEye** while a camera is streaming, verify that its indicator turns off and the icon disappears, then reopen FlintEye and check that the saved configuration still works.
 

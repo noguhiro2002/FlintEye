@@ -4,7 +4,7 @@
 
 [Documentation](README.md)
 
-**UNDER DEVELOPMENT.** Install **1.2.0-preview.11** from the [Quick Install commands](../README.md#quick-install) or [the matching release](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11). Both routes use the same tested application. Check **Information → System** for the exact preview and source commit. Automated package checks passed; physical-device acceptance is still in progress. Older downloaded 1.1.3 installers and scripts remain pinned to that older version. [Source setup](MANUAL_INSTALL.md), [local M1 DMG builds](LOCAL_MACOS_BUILD.md) and [development Docker](DOCKER.md#build-the-development-image) remain available.
+Use the [Quick Install commands](../README.md#quick-install) for **1.2.0** or download the matching package from [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases). Choose a published tag and check the download against its `SHA256SUMS`. After installation, verify the full release, channel and source commit in **Information → System**. [Source setup](MANUAL_INSTALL.md) · [Local M1 DMG builds](LOCAL_MACOS_BUILD.md) · [Build a Docker image](DOCKER.md#build-the-development-image)
 
 ## Choose a package
 
@@ -49,17 +49,17 @@ For these existing installers:
 
 Do not delete `runtime.json` or the data directory to recover: they contain your accounts and settings. Logs are under `~/Library/Application Support/FlintEye/logs/` unless you chose another data directory. If startup still fails, inspect `orchestrator.log` and, if present, `mediamtx.log` for the new error.
 
-The source fix resolves the bundled executable from the current app location on every launch and preserves user settings. It also stops saving a temporary executable path for login autostart. These fixes are included in the 1.1.3 preview installers. Native automated package checks passed; physical-camera and quarantined first-launch acceptance remain separate checks. Old private installer files are unchanged.
+FlintEye resolves the bundled executable from the current app location on every launch and preserves user settings. It also stops saving a temporary executable path for login autostart. These fixes are included in the 1.1.3 preview installers. Native automated package checks passed; physical-camera and quarantined first-launch acceptance remain separate checks. Old private installer files are unchanged.
 
 To test the updated source on your own M1 Mac without GitHub Actions, follow the [local DMG build guide](LOCAL_MACOS_BUILD.md). It includes the startup repair and consolidated Settings interface, and keeps existing release downloads unchanged.
 
 <a id="unsigned-packages"></a>
 ## Publisher trust and first-launch approval
 
-Initial Windows packages have no publisher signature. Check that you downloaded the expected package from this repository.
+Windows packages have no publisher signature. Check that you downloaded the expected package from this repository.
 If Windows permits it, use the per-application confirmation presented by SmartScreen.
 
-macOS preview packages use an ad-hoc integrity signature, without Developer ID notarization. The build now rejects invalid bundle signatures, including the test/debug binaries accidentally copied into older license bundles. A valid ad-hoc signature still does not establish a trusted publisher: a Gatekeeper rejection is expected on a clean machine. A downloaded app's first launch remains an explicit acceptance check. See [Apple's explanation of app checks](https://support.apple.com/102445) and [signature verification](https://developer.apple.com/library/archive/technotes/tn2206/).
+macOS packages use an ad-hoc integrity signature, without Developer ID notarization. The build now rejects invalid bundle signatures, including the test/debug binaries accidentally copied into older license bundles. A valid ad-hoc signature still does not establish a trusted publisher: a Gatekeeper rejection is expected on a clean machine. A downloaded app's first launch remains an explicit acceptance check. See [Apple's explanation of app checks](https://support.apple.com/102445) and [signature verification](https://developer.apple.com/library/archive/technotes/tn2206/).
 After attempting to open the app, macOS may require **System Settings → Privacy & Security → Open Anyway**.
 Do not disable Gatekeeper globally or remove quarantine attributes in an installer script.
 Managed computers may require help from their administrator.
@@ -68,10 +68,10 @@ If Finder reports **The file can't be found** but `Contents/MacOS/FlintEye` exis
 
 ## Install a specific version
 
-Download the installer or command script directly from the exact preview release. Preview releases are not returned by GitHub’s `releases/latest` URL.
+For a specific version, select its tag in GitHub Releases. The Latest link selects a stable release.
 
 Download `install.sh` or `install.ps1` from that release and run it locally.
-Each generated script pins its own release version. Optional `--version 1.2.0-preview.11` (shell) or `-Version 1.2.0-preview.11` (PowerShell) selects that exact development release; `X.Y.Z` selects a stable release when available. The tag includes the preview suffix, while installer filenames use the numeric application version (`1.2.0`). `--no-start` / `-NoStart` installs without launching the application.
+Each script pins its own release. Use `--version 1.2.0` (shell) or `-Version 1.2.0` (PowerShell) to select that version explicitly. For a preview, include the complete suffix in the version argument. Installer filenames use the numeric application version in both cases. Use `--no-start` or `-NoStart` to install without launching.
 
 Packages include the application runtime and media tools. Linux desktop packages also ask the system package manager to install any required desktop libraries.
 
@@ -83,15 +83,15 @@ The guide covers Windows 10/11, Linux DEB/RPM, Docker, systemd and source enviro
 
 See [Stop and uninstall FlintEye](STOP_AND_UNINSTALL.md) for complete shutdown, Windows uninstall behavior, program/data locations and recovery from older installers that leave processes running.
 
-Choose **Quit FlintEye** before updating. Back up configuration/inventory and keep the previous installer for rollback.
-Install the replacement package and restart. User data is outside the installation directory.
-If you are moving between Linux previews with the same package version, run the command installer from the new release. It asks the package manager to reinstall from the downloaded archive.
-The macOS command installer retains the previous app as `FlintEye.previous.app`; move that backup aside before a subsequent upgrade.
+Choose **Quit FlintEye** before updating. Back up your profile, inventory and recordings and keep the previous installer for rollback. Use the same installation method, location and profile. On Windows, run the new EXE or PowerShell script. On macOS, replace the copy you actually launch (`~/Applications` for the script by default).
+Restart and look for **FlintEye 1.2.0 · stable** in **Information → System**. Compare the build commit with the release manifest, then check your cameras and play a previous recording. The package filename alone cannot distinguish Preview 13 from 1.2.0.
+When upgrading from a 1.2.0 preview to 1.2.0 on Linux, run the command installer from the new release. It asks the package manager to reinstall from the downloaded archive.
+For Linux `--user`, pass `--user` again. The macOS command installer retains the previous app as `FlintEye.previous.app`; move that backup aside before a subsequent upgrade.
 
 Normal removal keeps recordings and settings. The Windows uninstaller offers a separate default-No data deletion prompt.
 See [data locations](DISTRIBUTION.md#recording-lifecycle) before manually removing data.
 
 
-## 1.2.0 development installer checks
+## First launch and setup
 
-On first launch, choose a trusted network. Starting with 1.2.0-preview.6, the desktop app passes setup authorization to the local browser so you can set the administrator password directly. Use **Open FlintEye** to resume setup. **Address and setup assistance** shows the manual token, the local address and, when available, the active HTTPS address and certificate guide. With a retained profile, sign in with the existing account. Use the matching artifact for both one-command and standalone installation. [1.2.0 acceptance checklist](RELEASE_CHECKLIST_1_2_0.md) · [LAN setup](LAN_ACCESS.md)
+On first launch, choose a trusted network. The desktop app passes setup authorization to the local browser so you can set the administrator password directly. Use **Open FlintEye** to resume setup. **Address and setup assistance** shows the manual token, the local address and, when available, the active HTTPS address and certificate guide. With a retained profile, sign in with the existing account. [1.2.0 acceptance checklist](RELEASE_CHECKLIST_1_2_0.md) · [LAN setup](LAN_ACCESS.md)

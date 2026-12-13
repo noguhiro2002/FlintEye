@@ -4,31 +4,19 @@
 
 **Stable distribution of 1.2.0 requires all eight device gates below and a passing build for every OS and CPU on the same commit.** A failed or untested gate blocks stable promotion. A public UNDER DEVELOPMENT preview may distribute the passing build for testing while physical cases are pending; it must disclose those pending results and must not become Latest.
 
-Preview 11 built eight installers and both container architectures. 28 of 36 installation lifecycle cases passed every stage. 8 macOS cases await first-launch approval. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [Two-camera Linux user-install results](testing/PREVIEW_11_USB.ja.md)
+## Preview 13 device results
 
-On Preview 11, 12 of 14 public installation cases passed all seven stages. Both Windows architectures, user and system installs of DEB and RPM on both Linux architectures, and both GHCR images passed. The 2 macOS cases passed installation, integrity checks and removal. First launch requires manual approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/46352324174)
+On December 13, 2026, the owner reported that all eight device checks passed on [Preview 13](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.13), commit `b102795cf4b4502188de9d4e3ffbd66c9c3a6e53`. This report covers Windows startup and removal, native controls and accessibility, PC and mobile LAN, cameras and the 24-hour run, Linux and Docker Engine, and Docker Desktop. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/48934944564) · [Public installation checks](https://github.com/noguhiro2002/FlintEye/actions/runs/48944461872)
 
-Preview 10 built eight installers and both container architectures. 28 of 36 lifecycle cases passed all seven stages. 8 macOS cases require first-launch approval before the installed app can be exercised. A Linux user-install test of an earlier Preview 10 candidate recorded and decoded footage from two USB cameras and one IP camera. [Preview 10 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603)
-
-For preview.9, 28 of 36 lifecycle cases passed all seven stages. Tests decoded both recorded Multiview layouts and verified playback and API key metadata after reinstalling. 8 macOS package cases passed installation, integrity and removal and await first-launch approval. Physical-device acceptance is pending. [Preview 9 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45229712775)
-
-For preview.8, 28 of 36 lifecycle cases passed all seven stages. The tests included the API, the browser UI and event recording playback and download after reinstalling. The 8 macOS package cases awaiting first-launch approval passed install, integrity and removal. See QA-RESULTS.json for individual results. Physical-device acceptance is pending.
-
-12 of 14 Preview 10 public installation cases passed all seven stages, including Windows ARM64 event playback after reinstall, Linux DEB/RPM in system and user modes, and both GHCR architectures. 2 macOS script cases passed install, integrity and removal and await first-launch approval. [Preview 10 public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45624057667)
-
-12 of the 14 preview.9 public download cases passed all seven stages. They covered the Windows script, Linux DEB and RPM with and without administrator privileges, and both GHCR architectures. 2 macOS script cases passed install, integrity and removal and await first-launch approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45249760004)
-
-12 of the 14 preview.8 public download cases passed all seven stages. They covered the Windows script, Linux DEB and RPM with and without administrator privileges, and both GHCR architectures. 2 macOS script cases passed install, integrity and removal and await first-launch approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45034872890)
-
-During preview.7, a Linux source test received two physical USB cameras and one IP camera in the same session. Live View and Multiview showed advancing video, 44 recordings decoded, and Quit released the listeners and USB devices. The test preserved the existing profile and recordings. Physical PTZ operation, packaged camera tests and the 24-hour run are pending.
+Use a separate record for the stable build. The tables below are worksheets. The [acceptance record](../packaging/acceptance-1.2.0.json) identifies the tested commit.
 
 ## Use the exact QA build
 
 | Field | Required value or record |
 | --- | --- |
-| Release / application | `v1.2.0-preview.11` / `1.2.0` |
-| Tested application commit | `39a44fb5a4ad31032c742e71ec81e8f19466cb66` |
-| Build | [Build release run 46340380916](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [release-bundle](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15345563037) |
+| Release / application | `v1.2.0` / `1.2.0`, channel `stable` |
+| Tested application commit | Copy the full SHA from `build-manifest.json` and compare with **Information → System** |
+| Build | Record the [Build release](https://github.com/noguhiro2002/FlintEye/actions/workflows/build-release.yml) run ID and the SHA-256 of the exact artifact used |
 | Package identity | Record the package filename and its matching `SHA256SUMS` value; confirm `build-manifest.json` and Information agree |
 | Environment | Date, tester, device, OS/build, CPU, browser/version, install method, install/data paths, actual API address/port, camera model/resolution/fps |
 | Results | For each operation, record expected behavior, observed behavior, Pass / Fail / Not tested, and an evidence reference |
@@ -39,14 +27,15 @@ The required desktop device coverage includes Windows x64, an M1 Mac and Linux x
 
 Test both the standalone package and the one-command installer using these same files. Before GHCR publication, load the matching verified `containers/container-amd64.tar.gz` or `containers/container-arm64.tar.gz` and use the local image tag described in the [development guide](DEVELOPMENT_1_2_0.md).
 
-## Preview 11 on Windows and M1 Mac
+## Windows and M1 Mac
 
-Download the installer and check its SHA-256 against the release checksum file. Confirm **Information → System** shows `1.2.0-preview.11` and the manifest commit. [Windows x64 EXE](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/FlintEye-1.2.0-windows-amd64-setup.exe) · [Apple Silicon DMG](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/FlintEye-1.2.0-macos-arm64.dmg) · [SHA256SUMS](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/SHA256SUMS)
+Verify `SHA256SUMS` and install the package from `release-bundle/public`. Verify **FlintEye 1.2.0 · stable** and the build commit in **Information → System**. From the extracted bundle directory, compare these commands with a standalone installation.
 
-Each smaller OS-specific artifact includes its installer, script and `SHA256SUMS`. In its extracted directory, use `.\install.ps1 -PackageDirectory .` on Windows or `bash ./install.sh --package-directory .` on macOS. [Windows x64 artifact](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15343781358) · [M1 Mac artifact](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916/artifacts/15342602506)
+- Windows PowerShell · `.\public\install.ps1 -Version 1.2.0 -PackageDirectory .\public`
+- macOS Terminal · `bash public/install.sh --version 1.2.0 --package-directory public`
 
-- Windows PowerShell · `.\public\install.ps1 -Version 1.2.0-preview.11 -PackageDirectory .\public`
-- macOS Terminal · `bash public/install.sh --version 1.2.0-preview.11 --package-directory public`
+- [ ] Upgrade from Preview 13 using a backed-up test profile. Check that existing recordings play and that the saved cameras, accounts and monitoring preference survive.
+- [ ] On Windows x64 with Intel Iris Xe, use **Refresh encoders**. Verify `h264_qsv` in **Active encoder** for USB and Multiview. Check advancing timestamps and new recordings. Repeat with `libx264`.
 
 - [ ] On a fresh desktop profile, choose the administrator password directly in the browser. Close that tab before setup completes and resume with **Open FlintEye** or by launching the app again. Confirm manual guidance on a Docker/systemd setup. Confirm that a retained profile still signs in.
 - [ ] From a separate LAN or VPN device, use the active HTTPS address and verify the connection after trusting the CA. Verify the restart message and the displayed source IP when a client is outside the allowed ranges. Check error `10048` with a disposable port conflict and remove that conflict before continuing.
@@ -148,11 +137,11 @@ These checks happen after the selected preview or stable publication; they are n
 
 - [ ] From clean computers, the real public one-command URLs download/install the intended OS/CPU/version without Git clone or separate runtimes, and their package hashes match the tested files.
 - [ ] GitHub Release downloads, sources/licenses, guides, Compose and checksums are accessible. The exact GHCR version pulls on amd64/arm64 and matches the recorded image identities; repeat the documented update/rollback route.
-- [ ] Preview status is explicit, no stable/latest promotion occurred, and the older version's assets/tags remain unchanged.
+- [ ] For stable releases, verify GitHub Latest and compare the GHCR `latest` digest with the versioned image. For previews, verify Pre-release status and unchanged Latest tags. Confirm earlier assets are unchanged.
 
-## Additional checks for Preview 11
+## Additional installation and camera checks
 
-Use the Preview 11 commit and package checksums recorded above. Record each physical-device result separately from the automated build and installation checks.
+Use the build commit and package checksums recorded above. Record each physical-device result separately from the automated build and installation checks.
 
 - [ ] Start from a clean profile using the one-command installer, native package, Docker Compose and systemd. Confirm that the printed address works after certificate trust on another device and that the browser setup accepts the owner’s one-use code. Confirm local recovery when there is no eligible LAN or firewall permission is refused.
 - [ ] Use a separate physical client and an RTSPS-capable player. Confirm a verified certificate and authenticated read for the intended camera. Try a wrong password, an unapproved source and publish access. Confirm the relay closes when disabled.
@@ -161,3 +150,23 @@ Use the Preview 11 commit and package checksums recorded above. Record each phys
 - [ ] Open a freshly built DMG in Finder and verify the icon there and after running from Applications. Check Windows installer, executable, shortcuts and Linux launcher icons.
 - [ ] Open and refresh camera discovery repeatedly with Screen Recording permission disabled. `Capture screen` must not be offered or opened, no Screen Recording prompt should recur, and the physical camera must still work. Disconnect/reconnect a camera saved by index and confirm the old index never opens a display. Test an OBS virtual camera separately.
 - [ ] Check the running Dock icon as well as the DMG/Finder icon and native setup/connection/folder dialogs. Test removal of the script's `~/Applications/FlintEye.app` separately from `/Applications/FlintEye.app`; retained accounts and recordings survive reinstallation. Confirm camera-table RTSPS addresses use the selected server address, never an internal loopback publishing URL.
+
+## Archived automated and hardware results
+
+Preview 11 built eight installers and both container architectures. 28 of 36 installation lifecycle cases passed every stage. 8 macOS cases await first-launch approval. [Build results](https://github.com/noguhiro2002/FlintEye/actions/runs/46340380916) · [Two-camera Linux user-install results](testing/PREVIEW_11_USB.ja.md)
+
+On Preview 11, 12 of 14 public installation cases passed all seven stages. Both Windows architectures, user and system installs of DEB and RPM on both Linux architectures, and both GHCR images passed. The 2 macOS cases passed installation, integrity checks and removal. First launch requires manual approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/46352324174)
+
+Preview 10 built eight installers and both container architectures. 28 of 36 lifecycle cases passed all seven stages. 8 macOS cases require first-launch approval before the installed app can be exercised. A Linux user-install test of an earlier Preview 10 candidate recorded and decoded footage from two USB cameras and one IP camera. [Preview 10 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45609459603)
+
+For preview.9, 28 of 36 lifecycle cases passed all seven stages. Tests decoded both recorded Multiview layouts and verified playback and API key metadata after reinstalling. 8 macOS package cases passed installation, integrity and removal and await first-launch approval. Physical-device acceptance is pending. [Preview 9 build results](https://github.com/noguhiro2002/FlintEye/actions/runs/45229712775)
+
+For preview.8, 28 of 36 lifecycle cases passed all seven stages. The tests included the API, the browser UI and event recording playback and download after reinstalling. The 8 macOS package cases awaiting first-launch approval passed install, integrity and removal. See QA-RESULTS.json for individual results. Physical-device acceptance is pending.
+
+12 of 14 Preview 10 public installation cases passed all seven stages, including Windows ARM64 event playback after reinstall, Linux DEB/RPM in system and user modes, and both GHCR architectures. 2 macOS script cases passed install, integrity and removal and await first-launch approval. [Preview 10 public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45624057667)
+
+12 of the 14 preview.9 public download cases passed all seven stages. They covered the Windows script, Linux DEB and RPM with and without administrator privileges, and both GHCR architectures. 2 macOS script cases passed install, integrity and removal and await first-launch approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45249760004)
+
+12 of the 14 preview.8 public download cases passed all seven stages. They covered the Windows script, Linux DEB and RPM with and without administrator privileges, and both GHCR architectures. 2 macOS script cases passed install, integrity and removal and await first-launch approval. [Public installation results](https://github.com/noguhiro2002/FlintEye/actions/runs/45034872890)
+
+During preview.7, a Linux source test received two physical USB cameras and one IP camera in the same session. Live View and Multiview showed advancing video, 44 recordings decoded, and Quit released the listeners and USB devices. The test preserved the existing profile and recordings. Physical PTZ operation, packaged camera tests and the 24-hour run are pending.

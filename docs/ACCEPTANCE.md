@@ -4,7 +4,7 @@
 
 [Documentation](README.md) · [Build/release procedure](RELEASING.md)
 
-Use the published [Preview 11 release](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11) and the eight gates in the [1.2.0 device checklist](RELEASE_CHECKLIST_1_2_0.md). Record the application commit `39a44fb5a4ad31032c742e71ec81e8f19466cb66`. The build steps below apply when preparing a new candidate; keep its results separate from Preview 11.
+Use the [1.2.0 device checklist](RELEASE_CHECKLIST_1_2_0.md) with the exact build under review. Record results for each release separately, including the final build after a preview.
 
 ## Obtain the exact build
 
@@ -14,7 +14,7 @@ Use the published [Preview 11 release](https://github.com/noguhiro2002/FlintEye/
 4. Record its run ID, commit SHA and version from `build-manifest.json`.
 5. On each computer, install the matching package from its `public` directory.
 
-GitHub Actions artifacts require GitHub sign-in and expire after 30 days. Keep a local copy while testing. Publication status is recorded separately; the current Preview 11 files are available without sign-in from its GitHub Release.
+GitHub Actions artifacts require GitHub sign-in and expire after 30 days. Keep a local copy while testing. For published builds, download the matching assets from [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases).
 
 Default script mode downloads published Release URLs. For a future candidate, test both the native installer and the local-artifact script mode in the [device checklist](RELEASE_CHECKLIST_1_2_0.md) before publishing it.
 
@@ -36,7 +36,7 @@ Record **pass**, **fail**, or **not tested** separately. A successful build does
 | Raspberry Pi OS Bookworm, 64-bit, Pi 4/5 | ARM64 | | | |
 | Docker Engine on Linux | amd64 / arm64 | | | |
 
-If some targets are not tested, keep the build as a development preview rather than advertising the full matrix as validated.
+Keep untested configurations marked as such. The required physical environments are defined in the device checklist.
 Record real Raspberry Pi camera count/resolution/fps; do not extrapolate a universal camera limit.
 
 ## Desktop checklist
@@ -91,9 +91,9 @@ Use the [device QA follow-up](DEVICE_QA_FOLLOWUP.md) alongside this checklist. I
 - [ ] Docker/headless starts without Tk/tray/login registration; Compose recreation preserves accounts, recording inventory and stopped-state preference.
 - [ ] Repeat physical USB disconnect/reconnect and manual sleep/resume. Record a separate 24-hour soak result; a short test does not pass this item.
 
-Developer ID signing and notarization remain deferred. This checklist records device acceptance separately from preview publication.
+Developer ID signing and notarization remain deferred. Record device acceptance separately from the automated installation results.
 
 
-## 1.2.0 development acceptance
+## 1.2.0 acceptance
 
-The additional [1.2.0 test matrix](DEVELOPMENT_1_2_0.md) and [LAN trust procedure](LAN_ACCESS.md) apply to rebuilt 1.2.0 artifacts. Separate tests are required for the owner’s Windows startup and removal failures, native menu clicks/accessibility, PC and mobile LAN clients, two real USB cameras/24 hours, Linux OS packages, Docker Desktop host video and all native CPU builds. These are pending until actual evidence exists. Update `packaging/acceptance-1.2.0.json` with the tested app commit and passing evidence before stable promotion. Public development previews may retain pending physical cases and must disclose them.
+The additional [1.2.0 test matrix](DEVELOPMENT_1_2_0.md) and [LAN trust procedure](LAN_ACCESS.md) apply to rebuilt 1.2.0 artifacts. Separate tests are required for the owner’s Windows startup and removal failures, native menu clicks/accessibility, PC and mobile LAN clients, two real USB cameras/24 hours, Linux OS packages, Docker Desktop host video and all native CPU builds. Update `packaging/acceptance-1.2.0.json` with the tested app commit and passing evidence before stable promotion. Public development previews may retain pending physical cases and must disclose them.

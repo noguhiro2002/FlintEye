@@ -116,7 +116,7 @@ class Adapter:
     def verify(self):
         result = subprocess.run([str(self.executable), '--version'], capture_output=True, text=True, timeout=30)
         if result.returncode or result.stdout.strip() != self.args.release:
-            raise RuntimeError('Installed executable has the wrong embedded preview: '+result.stdout+result.stderr)
+            raise RuntimeError('Installed executable has the wrong embedded release: '+result.stdout+result.stderr)
 
 
 class Source(Adapter):

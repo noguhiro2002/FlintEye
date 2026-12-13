@@ -210,6 +210,9 @@ try {
     await search(page, 'APIキー', /^API access/);
     assert.equal(await page.getByRole('combobox', {name: 'Settings category'}).inputValue(), 'integrations');
     await page.getByLabel('API key name', {exact: true}).waitFor();
+    await page.getByText('For equipment events, use the token in Settings → Advanced → Integrations & API → Event recordings.').waitFor();
+    assert.equal(await page.getByRole('link', {name: 'API reference', exact: true}).getAttribute('href'),
+      'https://github.com/noguhiro2002/FlintEye/blob/main/docs/advanced/API.md#rest-api-keys');
     await search(page, 'イベント録画', /^Event recordings/);
     await page.locator('#event-settings').waitFor();
   });

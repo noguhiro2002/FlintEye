@@ -12,7 +12,7 @@
 
 - Python 3.13または3.14（Windows/macOSでは3.14.10を使用）、Node.js 22.12+、npm
 - `libx264`、`drawtext`、HTTP/HTTPS/RTSP、およびconcat-demuxerをサポートするFFmpeg/FFprobe
-- PATH上の、または`bin/mediamtx`（Windowsでは`bin/mediamtx.exe`）にあるMediaMTX 1.21.2
+- PATH上の、または`bin/mediamtx`（Windowsでは`bin/mediamtx.exe`）にあるMediaMTX 1.21.4（パッケージング用に固定されたバージョン）
 - デスクトップランチャー用のTk。Linuxパッケージでは一般的に`python3-tk`と呼ばれます
 
 <a id="linux-python-prerequisites"></a>
@@ -67,9 +67,9 @@ APIおよびViteリスナーをループバックに維持してください。
 <a id="uninstall-a-source-environment"></a>
 ## ソース環境のアンインストール
 
-ソースを削除する前に、デスクトップランチャーで構成されたログイン起動設定を無効にしてください。「Quit FlintEye」を選択するか、API、フロントエンド開発サーバー、またはツールを実行している各ターミナルでCtrl+Cを押して待機します。再起動するように構成された[systemdサービス](STOP_AND_UNINSTALL.ja.md#systemd)または[Composeデプロイメント](STOP_AND_UNINSTALL.ja.md#docker-compose)を停止および無効化してください。
+ソースを削除する前に、デスクトップランチャーで構成されたログイン起動設定を無効にしてください。**Quit FlintEye** を選択するか、API、フロントエンド開発サーバー、またはツールを実行している各ターミナルでCtrl+Cを押して待機します。再起動するように構成された[systemdサービス](STOP_AND_UNINSTALL.ja.md#systemd)または[Composeデプロイメント](STOP_AND_UNINSTALL.ja.md#docker-compose)を停止および無効化してください。
 
-`.env`、`runtime.json`、録画データ、およびチェックアウト内のその他のデータは保持されます。仮想環境がアクティブな場合は`deactivate`で非アクティブ化し、ファイルマネージャーを使用して専用のチェックアウトと仮想環境を削除してください。チェックアウト外の環境は個別に削除してください。デフォルトのデスクトップデータおよびカスタムの外部録画フォルダーは、意図的に削除しない限り保持されます。[ソースの削除と共有依存関係](STOP_AND_UNINSTALL.ja.md#manual-source-and-virtual-environment) · [オプションのデータ消去](STOP_AND_UNINSTALL.ja.md#permanently-erase-data-optional)
+チェックアウト内にある`.env`、`runtime.json`、録画データ、およびその他のデータはあらかじめ退避して保持してください。仮想環境がアクティブな場合は`deactivate`で非アクティブ化し、ファイルマネージャーを使用して専用のチェックアウトと仮想環境を削除してください。チェックアウト外の環境は個別に削除してください。デフォルトのデスクトップデータおよびカスタムの外部録画フォルダーは、意図的に削除しない限り保持されます。[ソースの削除と共有依存関係](STOP_AND_UNINSTALL.ja.md#manual-source-and-virtual-environment) · [オプションのデータ消去](STOP_AND_UNINSTALL.ja.md#permanently-erase-data-optional)
 
 <a id="verify-changes"></a>
 ## 変更の検証

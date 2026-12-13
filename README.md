@@ -1,8 +1,6 @@
-# 🚧 UNDER DEVELOPMENT
+# FlintEye
 
-**FlintEye is under active development. This is a development preview, not a stable release. Use development previews for testing.**
-
-The latest published development preview is **1.2.0-preview.11**. Install it with the Quick Install commands below. On macOS, follow the first-launch approval instructions. The [development preview validation checklist](docs/RELEASE_CHECKLIST_1_2_0.md) records completed automated checks and remaining real-device tests.
+Monitor USB and IP cameras on Windows, macOS and Linux. Watch live video, arrange a Multiview layout and play recordings from a browser. You choose where the recordings are stored.
 
 [Known issues](docs/KNOWN_ISSUES.md) · [Report a bug](https://github.com/noguhiro2002/FlintEye/issues) · [Questions and ideas](https://github.com/noguhiro2002/FlintEye/discussions)
 
@@ -16,7 +14,7 @@ The latest published development preview is **1.2.0-preview.11**. Install it wit
 <p align="center"><strong>Your cameras. Your recordings. Your computer.</strong><br>
 Monitor USB and IP cameras, watch live video, and find recordings in your browser.</p>
 <p align="center">
-  <a href="docs/RELEASING.md"><img src="https://img.shields.io/badge/status-UNDER_DEVELOPMENT-orange" alt="Development preview"></a>
+  <a href="https://github.com/noguhiro2002/FlintEye/releases"><img src="https://img.shields.io/github/v/release/noguhiro2002/FlintEye?include_prereleases&label=release" alt="GitHub releases"></a>
   <a href="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml"><img src="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
   <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/targets-Windows_%7C_macOS_%7C_Linux-blue" alt="Platform targets"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-SUL_%2B_permission-green" alt="Sustainable Use License plus additional permission"></a>
@@ -31,39 +29,41 @@ Monitor USB and IP cameras, watch live video, and find recordings in your browse
 
 [Installing without administrator privileges?](#install-without-administrator-privileges)
 
-**Development preview: [v1.2.0-preview.11](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.11).** Real-device acceptance is still in progress. Run the command for your computer and follow setup. Python, FFmpeg, FFprobe and MediaMTX are included; no Git checkout or compilation is needed.
+These commands install **FlintEye 1.2.0** from [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases). Check that `v1.2.0` is listed before running them. For an earlier version, use the installer attached to that release. The desktop packages include Python, FFmpeg, FFprobe and MediaMTX.
+
+**Upgrading from Preview 13?** Choose **Quit FlintEye**, back up your profile and install the new package. The installer filenames share the same numeric version. Verify **FlintEye 1.2.0 · stable** and the build commit in **Information → System**. [Upgrade instructions](docs/INSTALL.md#update-and-remove)
 
 **Windows — PowerShell**
 
 ```powershell
-irm https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.ps1 | iex
+irm https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.ps1 | iex
 ```
 
 **macOS — Terminal**
 
 ```sh
-bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh
+bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh
 ```
 
 **Linux — Terminal**
 
 ```sh
-bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh
+bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script"' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh
 ```
 
-You can also download the script from the selected release, inspect it, and run it locally. Packaged builds include Python, FFmpeg, FFprobe and MediaMTX. No separate copies are required. Windows packages have no publisher signature. macOS apps have an ad-hoc integrity signature, without Developer ID signing or notarization; see [OS confirmation screens](docs/INSTALL.md#unsigned-packages).
+You can also download the script from the selected release, inspect it, and run it locally. Windows packages have no publisher signature. macOS apps have an ad-hoc integrity signature, without Developer ID signing or notarization; see [OS confirmation screens](docs/INSTALL.md#unsigned-packages).
 
-**macOS first launch:** after trying to open this community preview, use **System Settings → Privacy & Security → Open Anyway → Open** if offered. The app is ad-hoc signed and not notarized; installation alone does not grant permission to run it. [If macOS says the file cannot be found →](docs/INSTALL.md#unsigned-packages)
+**macOS first launch:** after trying to open FlintEye, use **System Settings → Privacy & Security → Open Anyway → Open** if offered. The app is ad-hoc signed and not notarized; installation alone does not grant permission to run it. [If macOS says the file cannot be found →](docs/INSTALL.md#unsigned-packages)
 
 <a id="install-without-administrator-privileges"></a>
 ### Install without administrator privileges
 
 - **Windows** — Run the EXE or PowerShell installer from your normal account. FlintEye goes into `%LOCALAPPDATA%\Programs\FlintEye`. Open it from Start. To remove it, quit FlintEye, then use **Settings → Apps → FlintEye → Uninstall** and keep the default choice to retain data.
 - **macOS** — Run the shell installer from your normal account or copy `FlintEye.app` from the DMG into your personal `~/Applications` folder. Open that copy and follow the first-launch instructions if prompted. To remove it, choose **Disable start at login and quit** in the menu bar, then move that copy to Trash. Managed Macs may require IT approval for launch. [First-launch instructions](docs/INSTALL.md#unsigned-packages)
-- **Linux** — Run this command to download the published preview installer and install for your user account. For a matching Actions artifact, extract the ZIP and run `bash ./install.sh --user --package-directory .` inside it. [Download install.sh](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh)
+- **Linux** — Run this command to download the published installer and install for your user account. For a matching Actions artifact, extract the ZIP and run `bash ./install.sh --user --package-directory .` inside it. [Download install.sh](https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh)
 
 ```sh
-bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script" --user' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0-preview.11/install.sh
+bash -c 'set -e; script=$(mktemp); cleanup() { rm -f -- "$script"; }; trap cleanup EXIT; curl -fsSL "$1" -o "$script"; bash "$script" --user' -- https://github.com/noguhiro2002/FlintEye/releases/download/v1.2.0/install.sh
 ```
 
 On supported Ubuntu, Debian and 64-bit Raspberry Pi OS systems the script uses `dpkg-deb`. On supported Rocky, AlmaLinux and RHEL systems it uses `rpm2cpio` and `cpio`. The host needs the package's [runtime libraries](packaging/nfpm.yaml) already installed. The script puts the app in `~/.local/opt/flinteye-user`. Start it with `"$HOME/.local/opt/flinteye-user/FlintEye"` and open the address it shows. On a server add `--headless` and stop it with Ctrl+C.
@@ -81,7 +81,7 @@ For local use choose **This computer only**. USB cameras and microphones need pe
 - **systemd:** run continuously on a Linux server, without desktop login. [Server guide →](docs/DISTRIBUTION.md#systemd)
 - **Manual install:** run from source for development or customization. [Developer setup →](docs/MANUAL_INSTALL.md)
 
-A pip application package is not part of the first release.
+For a Python development environment, follow the manual installation guide.
 
 </details>
 
@@ -141,15 +141,17 @@ Open `http://127.0.0.1:18080` locally and enter the token to create the administ
 </details>
 
 <details>
-<summary>1.2.0 development: other PCs and phones on your LAN</summary>
+<summary>Connect other PCs and phones on your LAN</summary>
 
-This development preview includes opt-in HTTPS at `https://SERVER-IP:18080`, with one-time certificate trust on each viewing PC/iPhone/iPad/Android device.  See [LAN connection and trust](docs/LAN_ACCESS.md) and [1.2.0 changes and acceptance status](docs/DEVELOPMENT_1_2_0.md) when testing the preview package.
+To view cameras on another device, enable HTTPS in **Settings → Basic → Runtime & access**, restart FlintEye and trust its certificate on each device. Use the address shown by FlintEye. [LAN and VPN instructions](docs/LAN_ACCESS.md)
 
 </details>
 
 [Full user guide →](docs/USER_GUIDE.md)
 
-### Video encoders in Preview 12
+<a id="video-encoders-in-preview-12"></a>
+<a id="video-encoders"></a>
+### H.264 video encoders
 
 In **Settings → Cameras**, choose an encoder for each USB camera. In **Settings → Multiview**, choose the encoder for the combined stream. FlintEye lists the H.264 encoders that pass a short test with the configured FFmpeg and labels them as CPU, GPU, or dedicated hardware. Select **Auto** to let FlintEye try compatible encoders in order. The settings show the encoder in use once the stream is ready. Use **Refresh encoders** after changing drivers.
 
@@ -161,7 +163,7 @@ In **Settings → Cameras**, choose an encoder for each USB camera. In **Setting
 | Windows ARM64 | NVIDIA NVENC, Media Foundation |
 | macOS Intel and Apple silicon | VideoToolbox |
 
-The packages include the software H.264 encoder `libx264`. The hardware choices depend on the drivers and devices usable by the account that runs FlintEye. Install GPU drivers through the operating system or GPU vendor. For an existing Linux `--user` installation, check the package's runtime library requirements before upgrading. [Linux runtime dependencies](packaging/nfpm.yaml)
+Every desktop package includes `libx264` for CPU encoding. Hardware availability depends on the drivers and the account running FlintEye. On Windows x64, Intel Quick Sync (`h264_qsv`) accepts NV12 frames directly, including on Intel Iris Xe. [Encoder selection and troubleshooting](docs/USER_GUIDE.md#video-encoders)
 
 
 #### Linux encoder benchmark
@@ -234,7 +236,7 @@ FlintEye is **source available**, under the [Sustainable Use License with additi
 
 ## Acknowledgements
 
-- **[FFmpeg](https://ffmpeg.org/)** — camera capture, video processing, and playback conversion. Our libx264-enabled builds are GPL-licensed; release assets include corresponding source and build instructions.
+- **[FFmpeg](https://ffmpeg.org/)** — camera capture, video processing, and playback conversion. The bundled FFmpeg builds use libx264 and are GPL-licensed. Release assets include corresponding source and build instructions.
 - **[MediaMTX](https://github.com/bluenviron/mediamtx)** — media transport and recording, under the MIT license.
 
 Third-party components retain their original licenses and are excluded from FlintEye's commercial restrictions. See [third-party notices](THIRD_PARTY_NOTICES.md).

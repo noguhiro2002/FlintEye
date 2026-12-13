@@ -31,6 +31,7 @@ Key `.env` fields:
 - `MV_TILE_COUNT=4` (2..32)
 - `MV_CANVAS_WIDTH`, `MV_CANVAS_HEIGHT`, `MV_GRID_COLUMNS`
 - `MV_SLOT_POSITIONS` and optional per-view `MV_VIEW_1_SLOT_POSITIONS`
+- `MV_ENCODER=auto` for automatic H.264 selection or `MV_ENCODER=libx264` for software encoding. [Encoder order](CAMERA_TOOLS.md#encoder-order)
 - `MV_FPS`, `MV_LATENCY_PRESET=low|normal`, `MV_QUALITY_PRESET`, `MV_BITRATE`, `MV_MAXRATE`, `MV_BUFSIZE`, `MV_GOP`, `MV_BFRAMES`
 - `MV_INPUT_STALL_TIMEOUT_SEC=15` (set `0` to disable RTSP input stall timeout)
 - `MV_INPUT_STALL_TIMEOUT_OPTION=auto|rw_timeout|stimeout|timeout|none`
