@@ -34,7 +34,9 @@
 
 Windows パッケージには発行元の署名がありません。macOS アプリは整合性確認用のアドホック署名を使い、Developer ID による署名・公証はありません。初回起動時に macOS の確認画面が表示された場合は、アプリを許可してください。[OS 確認手順](INSTALL.ja.md#unsigned-packages)
 
-`QA-RESULTS.json` では、自動化されたインストール確認と、手動の承認が必要な macOS のケースを区別しています。確認対象の範囲については[実機チェックリスト](RELEASE_CHECKLIST_1_2_0.ja.md)を、制限事項については[既知の問題](KNOWN_ISSUES.ja.md)を参照してください。
+実機確認の 8 項目はすべて [Preview 13](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.13) で合格しました。オーナーはその結果をこのリリースに対して承認しました。これらの確認は安定版ビルドでは再実施していません。[実機確認の結果と変更点](RELEASE_CHECKLIST_1_2_0.ja.md#120-device-test-build)
+
+`QA-RESULTS.json` は安定版ビルドに対する自動チェックを対象としています。また、手動の承認が必要な macOS のケースを明示しています。`distribution-manifest.json` の `device_acceptance` セクションには、実機確認に関する個別の判断が記録されています。[既知の問題](KNOWN_ISSUES.ja.md)
 
 添付ファイルの検証には `SHA256SUMS` を使用してください。`build-manifest.json` には元のビルドが記録されています。`distribution-manifest.json` は、公開されたファイル、ソースおよびドキュメントのリビジョン、コンテナダイジェストを識別します。リリースには、対応するソース、ライセンス通知、英語および日本語のガイドが含まれています。
 
@@ -44,6 +46,8 @@ Windows パッケージには発行元の署名がありません。macOS アプ
 ## コンテナ
 
 `linux/amd64` または `linux/arm64` には `ghcr.io/noguhiro2002/flinteye:1.2.0` を使用してください。Linux Docker Engine には `compose.yaml` を、Docker Desktop には `compose.desktop.yaml` を使用してください。[Docker ガイド](DOCKER.ja.md)
+
+デプロイ前に[コンテナパッケージのアドバイザリ](INSTALLATION_QA.ja.md#container-advisories)を確認してください。ビルドスキャンでは、修正済みバージョンが記載されていない Critical 3 件および High 33 件の CVE が報告されました。
 
 <a id="license"></a>
 ## ライセンス

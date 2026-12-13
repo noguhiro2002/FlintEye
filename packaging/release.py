@@ -19,8 +19,39 @@ ACCEPTANCE_CASES = {'windows-owner-startup', 'windows-owner-removal', 'native-me
                     'docker-desktop-host-video', 'all-native-architectures'}
 
 
+# The owner's one-time acceptance applies to this build only. Its own immutable
+# tree already contains the original eight Preview 13 results.
+STABLE_120_BUILD = 'f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e'
+PREVIEW_13_BUILD = 'b102795cf4b4502188de9d4e3ffbd66c9c3a6e53'
+
+
+def verify_device_provenance(record: dict, *, root: Path, channel: str, run_id: str | None) -> None:
+    decision = record.get('device_acceptance')
+    cases = record['cases']
+    if decision is None and not any('tested_commit' in item for item in cases.values()):
+        if record['commit'] != STABLE_120_BUILD:
+            return
+        raise ValueError('Missing Preview 13 device acceptance provenance')
+    if (channel != 'stable' or record['version'] != '1.2.0' or record['commit'] != STABLE_120_BUILD
+            or run_id != '49064499190' or not isinstance(decision, dict)
+            or decision.get('method') != 'owner-approved-preview-results'
+            or decision.get('tested_release') != '1.2.0-preview.13'
+            or decision.get('tested_commit') != PREVIEW_13_BUILD
+            or decision.get('retested_on_build') is not False
+            or decision.get('accepted_on') != '2026-12-13' or decision.get('build_run_id') != run_id):
+        raise ValueError('Preview 13 acceptance is limited to the approved 1.2.0 build')
+    original = json.loads(subprocess.check_output(
+        ['git', 'show', STABLE_120_BUILD + ':packaging/acceptance-1.2.0.json'], cwd=root))
+    if original.get('version') != record['version'] or original.get('commit') != PREVIEW_13_BUILD:
+        raise ValueError('Unexpected original device-test commit')
+    for name in ACCEPTANCE_CASES - {'all-native-architectures'}:
+        result = original['cases'][name]
+        if result.get('status') != 'passed' or cases[name] != {**result, 'tested_commit': PREVIEW_13_BUILD}:
+            raise ValueError(f'Device evidence differs from the original Preview 13 result for {name}')
+
+
 def check_development_acceptance(commit: str, *, root=ROOT, channel: str = 'stable',
-                                tested: bool = False) -> bool:
+                                tested: bool = False, run_id: str | None = None) -> bool:
     """Separate CI-verified previews from completed physical-device acceptance."""
     if channel not in {'stable', 'public-preview'}:
         raise ValueError('Acceptance checks require a public-preview or stable channel')
@@ -34,9 +65,10 @@ def check_development_acceptance(commit: str, *, root=ROOT, channel: str = 'stab
         for item in cases.values()
     ):
         raise ValueError('Acceptance cases are incomplete, failed or missing evidence')
+    verify_device_provenance(record, root=root, channel=channel, run_id=run_id)
     complete = all(item['status'] == 'passed' for item in cases.values())
     if cases['all-native-architectures']['status'] != 'passed':
-        raise ValueError('A public preview requires a passing complete native build')
+        raise ValueError('Public distribution requires a passing complete native build')
     if (channel == 'stable' or tested) and not complete:
         raise ValueError('1.2.0 publication blocked: P1 physical-device acceptance is pending or failed')
     return complete
@@ -324,7 +356,7 @@ def main() -> None:
         run = api(f'repos/{REPOSITORY}/actions/runs/{args.run_id}')
         build_commit = run['head_sha']
         if args.channel in {'public-preview', 'stable'}:
-            check_development_acceptance(build_commit, channel=args.channel,
+            check_development_acceptance(build_commit, channel=args.channel, run_id=args.run_id,
                                          tested=os.environ.get('DEVICE_TESTS_CONFIRMED') == 'true')
         check_publication_revision(build_commit, args.commit)
         validate_publish_context(repo, run, commit=build_commit,

@@ -5,6 +5,20 @@
 
 選択したリリース、またはビルドの `public` フォルダーにある `QA-RESULTS.json` を使用してください。バージョンとコミットが `build-manifest.json` と一致することを確認してください。公開インストールの実行結果は個別に確認してください。`manual-required` が付いた成功ジョブには、実際に完了した段階のみが記録されます。
 
+<a id="stable-build"></a>
+## FlintEye 1.2.0
+
+[ビルド 49064499190](https://github.com/noguhiro2002/FlintEye/actions/runs/49064499190) では、コミット `f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e` から 8 本のインストーラーと 2 種類のコンテナアーカイブを生成しました。自動テストの 36 ケースのうち、28 ケースが全段階に合格しました。macOS インストーラーの 8 ケースでは、初回起動時に手動承認が必要でした。これら 8 ケースでは、インストールされたアプリの API とブラウザインターフェースはテストされていません。
+
+`QA-RESULTS.json` の `physical_acceptance` フィールドには、ビルド時点の状態が反映されています。最終的な判定については、`distribution-manifest.json` の `device_acceptance` を確認してください。オーナーは、このリリースに対して 8 件すべての [Preview 13 の実機確認結果](RELEASE_CHECKLIST_1_2_0.ja.md#preview-13-device-results) を承認しました。安定版ビルドでは実機確認を再実施していません。
+
+<a id="container-advisories"></a>
+## 1.2.0 のコンテナアドバイザリ
+
+2026年12月13日、Trivy により[ビルド 49064499190 の amd64 および arm64 イメージ](https://github.com/noguhiro2002/FlintEye/actions/runs/49064499190)に含まれる Debian 13 パッケージをスキャンしました。両レポートには重複を除いた同じ 36 件の CVE が記載されており、重要度は Critical が 3 件、High が 33 件です。複数のパッケージが同じアドバイザリを共有しているため、各レポートのパッケージ検出件数は 74 件です。レポートには修正済みのパッケージバージョンは記載されていません。[CI チェック](testing/CI_ACCEPTANCE.md)は修正が利用可能な検出項目をブロックし、それ以外の項目は確認用に保持します。
+
+3 件の Critical 検出項目は、`libmbedcrypto16`（[CVE-2026-115490](https://security-tracker.debian.org/tracker/CVE-2026-115490)、[CVE-2026-116375](https://security-tracker.debian.org/tracker/CVE-2026-116375)）および `libxml2`（[CVE-2026-6653](https://security-tracker.debian.org/tracker/CVE-2026-6653)）に関するものです。これらはパッケージレベルの結果です。このスキャンでは、FlintEye が影響を受けるコードを呼び出しているかどうかは確定されません。デプロイ前に、`container-advisories-amd64` および `container-advisories-arm64` の各レポートを確認し、ディストリビューションの更新をチェックしてください。
+
 <a id="previous-builds"></a>
 ## 過去のビルド
 

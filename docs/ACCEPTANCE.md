@@ -4,7 +4,7 @@
 
 [Documentation](README.md) · [Build/release procedure](RELEASING.md)
 
-Use the [1.2.0 device checklist](RELEASE_CHECKLIST_1_2_0.md) with the exact build under review. Record results for each release separately, including the final build after a preview.
+Use the [1.2.0 device checklist](RELEASE_CHECKLIST_1_2_0.md) with the exact build under review. Record results for each release separately, including the final build after a preview. For the owner-approved use of Preview 13 results in 1.2.0, see the [device decision](RELEASE_CHECKLIST_1_2_0.md#120-device-test-build). The stable build did not undergo a second physical test run.
 
 ## Obtain the exact build
 

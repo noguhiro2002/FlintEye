@@ -2,14 +2,23 @@
 
 [English](RELEASE_CHECKLIST_1_2_0.md) · [開発版の検証手順](DEVELOPMENT_1_2_0.ja.md) · [LAN接続と証明書](LAN_ACCESS.ja.md)
 
-**1.2.0 の安定版公開には、以下の実機確認8項目と、同じコミットの全 OS・両 CPU 向け自動検証が必要です。** いずれかが未実施または不合格の場合は安定版への昇格をブロックします。開発中のパブリックプレビュー版では、実機確認が未完了であることを開示した上で合格済みのビルドをテスト用に配布できますが、その場合でも Latest タグを付けてはなりません。
+**安定版の配布には、承認された実機確認8項目と、対応する全 OS・CPU 向けの合格済みビルドが必要です。** 通常、これらの結果は同一コミットを対象とする必要があります。オーナーは以下の 1.2.0 ビルドに限り、1件の例外を承認しました。不合格または未実施のゲートがある場合は、引き続き公開をブロックします。開発中のプレビュー版では未実施の結果を開示できますが、Latest にしてはなりません。
+
+<a id="120-device-test-build"></a>
+## 1.2.0 の実機テスト用ビルド
+
+コミット `f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e` の[ビルド 49064499190](https://github.com/noguhiro2002/FlintEye/actions/runs/49064499190)を使用してください。GitHub にサインインし、**Artifacts** から `release-bundle` をダウンロードしてください。ネイティブパッケージとコンテナのコマンドについては、[ローカルインストール](DEVELOPMENT_1_2_0.ja.md#validate-the-one-command-installer-before-publication)を参照してください。
+
+2026年12月13日、オーナーはこのビルドに限り、[Preview 13 の実機確認結果](#preview-13-device-results)の8項目すべてを受け入れました。24時間稼働を含む実機テストは、安定版ビルドでは再実施していません。[Preview 13 からの変更点](https://github.com/noguhiro2002/FlintEye/compare/b102795cf4b4502188de9d4e3ffbd66c9c3a6e53...f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e)は、リリース識別情報およびアップデートチャネル、ヘルプリンク、UI およびインストーラーのメッセージ、Compose タグ、ドキュメント、パッケージングチェックおよびテストです。カメラのキャプチャ、エンコード、および録画のロジックは変更されていません。
+
+元のビルドの `QA-RESULTS.json` には、ビルド時の自動チェック結果が報告されています。Actions アーティファクト内のドキュメントには、それ以前の Preview 13 の記録が含まれています。現在の実機確認結果については、[main の受け入れ記録](https://github.com/noguhiro2002/FlintEye/blob/main/packaging/acceptance-1.2.0.json)を使用し、結果を解釈する前に対象のコミットを確認してください。
 
 <a id="preview-13-device-results"></a>
 ## Preview 13 の実機確認結果
 
 2026年12月13日、所有者は [Preview 13](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0-preview.13)（コミット `b102795cf4b4502188de9d4e3ffbd66c9c3a6e53`）で実機確認8項目すべてに合格したと報告しました。この報告は、Windowsの起動と削除、デスクトップ操作とアクセシビリティ、PCおよびモバイルのLAN接続、カメラと24時間稼働、LinuxおよびDocker Engine、Docker Desktopを対象としています。[ビルド結果](https://github.com/noguhiro2002/FlintEye/actions/runs/48934944564) · [公開経路の検証結果](https://github.com/noguhiro2002/FlintEye/actions/runs/48944461872)
 
-安定版ビルドには別の記録を使用してください。以下の表は記録用のワークシートです。テスト済みのコミットは[受け入れ記録](../packaging/acceptance-1.2.0.json)に明記されています。
+[受け入れ記録](../packaging/acceptance-1.2.0.json)では、配布コミットと実際に実機テストを実施したコミットを分けて明記しています。以下のワークシートは、直接テストを行うための空のテンプレートです。
 
 ## 正確なQAビルドを使用すること
 

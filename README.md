@@ -14,7 +14,7 @@ Monitor USB and IP cameras on Windows, macOS and Linux. Watch live video, arrang
 <p align="center"><strong>Your cameras. Your recordings. Your computer.</strong><br>
 Monitor USB and IP cameras, watch live video, and find recordings in your browser.</p>
 <p align="center">
-  <a href="https://github.com/noguhiro2002/FlintEye/releases"><img src="https://img.shields.io/github/v/release/noguhiro2002/FlintEye?include_prereleases&label=release" alt="GitHub releases"></a>
+  <a href="https://github.com/noguhiro2002/FlintEye/releases"><img src="https://img.shields.io/github/v/release/noguhiro2002/FlintEye?label=release" alt="GitHub releases"></a>
   <a href="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml"><img src="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
   <a href="docs/INSTALL.md"><img src="https://img.shields.io/badge/targets-Windows_%7C_macOS_%7C_Linux-blue" alt="Platform targets"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-SUL_%2B_permission-green" alt="Sustainable Use License plus additional permission"></a>
@@ -29,7 +29,7 @@ Monitor USB and IP cameras, watch live video, and find recordings in your browse
 
 [Installing without administrator privileges?](#install-without-administrator-privileges)
 
-These commands install **FlintEye 1.2.0** from [GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases). Check that `v1.2.0` is listed before running them. For an earlier version, use the installer attached to that release. The desktop packages include Python, FFmpeg, FFprobe and MediaMTX.
+These commands install the stable release of [FlintEye 1.2.0](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0). The desktop packages include Python, FFmpeg, FFprobe and MediaMTX.
 
 **Upgrading from Preview 13?** Choose **Quit FlintEye**, back up your profile and install the new package. The installer filenames share the same numeric version. Verify **FlintEye 1.2.0 · stable** and the build commit in **Information → System**. [Upgrade instructions](docs/INSTALL.md#update-and-remove)
 

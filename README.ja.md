@@ -16,7 +16,7 @@ Windows、macOS、LinuxでUSBカメラとIPカメラを監視できます。ラ�
 <p align="center"><strong>あなたのカメラ。あなたの録画。あなたのコンピュータ。</strong><br>
 USBカメラやIPカメラの監視、ライブ映像の視聴、録画の検索をブラウザで行えます。</p>
 <p align="center">
-  <a href="https://github.com/noguhiro2002/FlintEye/releases"><img src="https://img.shields.io/github/v/release/noguhiro2002/FlintEye?include_prereleases&label=release" alt="GitHub releases"></a>
+  <a href="https://github.com/noguhiro2002/FlintEye/releases"><img src="https://img.shields.io/github/v/release/noguhiro2002/FlintEye?label=release" alt="GitHub releases"></a>
   <a href="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml"><img src="https://github.com/noguhiro2002/FlintEye/actions/workflows/check.yml/badge.svg" alt="Checks"></a>
   <a href="docs/INSTALL.ja.md"><img src="https://img.shields.io/badge/targets-Windows_%7C_macOS_%7C_Linux-blue" alt="Platform targets"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-SUL_%2B_permission-green" alt="Sustainable Use License plus additional permission"></a>
@@ -32,7 +32,7 @@ USBカメラやIPカメラの監視、ライブ映像の視聴、録画の検索
 
 [管理者権限なしでインストールする方法](#install-without-administrator-privileges)
 
-以下のコマンドは、[GitHub Releases](https://github.com/noguhiro2002/FlintEye/releases)から **FlintEye 1.2.0** をインストールします。実行する前に、`v1.2.0` が公開されていることを確認してください。以前のバージョンを導入する場合は、そのリリースに添付されているインストーラーを使用してください。デスクトップパッケージにはPython、FFmpeg、FFprobe、MediaMTXが同梱されています。
+以下のコマンドは、[FlintEye 1.2.0](https://github.com/noguhiro2002/FlintEye/releases/tag/v1.2.0)の正式版をインストールします。デスクトップパッケージにはPython、FFmpeg、FFprobe、MediaMTXが同梱されています。
 
 **Preview 13からアップグレードする場合:** **Quit FlintEye** を選び、プロファイルをバックアップしてから新しいパッケージをインストールしてください。インストーラーのファイル名は同じ数値バージョンを共有しています。**Information → System** で **FlintEye 1.2.0 · stable** とビルドコミットを確認してください。[アップグレード手順](docs/INSTALL.ja.md#update-and-remove)
 

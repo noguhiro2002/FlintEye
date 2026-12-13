@@ -1,42 +1,58 @@
 {
   "version": "1.2.0",
-  "commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53",
+  "commit": "f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e",
+  "device_acceptance": {
+    "method": "owner-approved-preview-results",
+    "tested_release": "1.2.0-preview.13",
+    "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53",
+    "retested_on_build": false,
+    "accepted_on": "2026-12-13",
+    "build_run_id": "49064499190"
+  },
   "cases": {
     "windows-owner-startup": {
       "status": "passed",
-      "evidence": "Owner reported windows-owner-startup passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported windows-owner-startup passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "windows-owner-removal": {
       "status": "passed",
-      "evidence": "Owner reported windows-owner-removal passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported windows-owner-removal passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "native-menus-and-accessibility": {
       "status": "passed",
-      "evidence": "Owner reported native-menus-and-accessibility passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported native-menus-and-accessibility passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "lan-pc": {
       "status": "passed",
-      "evidence": "Owner reported lan-pc passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported lan-pc passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "lan-mobile": {
       "status": "passed",
-      "evidence": "Owner reported lan-mobile passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported lan-mobile passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "physical-cameras-and-long-run": {
       "status": "passed",
-      "evidence": "Owner reported physical-cameras-and-long-run passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported physical-cameras-and-long-run passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "linux-native-and-docker": {
       "status": "passed",
-      "evidence": "Owner reported linux-native-and-docker passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported linux-native-and-docker passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "docker-desktop-host-video": {
       "status": "passed",
-      "evidence": "Owner reported docker-desktop-host-video passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results."
+      "evidence": "Owner reported docker-desktop-host-video passed on v1.2.0-preview.13 on 2026-12-13. See docs/RELEASE_CHECKLIST_1_2_0.md#preview-13-device-results.",
+      "tested_commit": "b102795cf4b4502188de9d4e3ffbd66c9c3a6e53"
     },
     "all-native-architectures": {
       "status": "passed",
-      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/48934944564 built all eight installers and both container architectures from b102795cf4b4502188de9d4e3ffbd66c9c3a6e53. QA-RESULTS.json records 28 of 36 lifecycle cases passing all stages and 8 macOS cases requiring first-launch approval."
+      "evidence": "https://github.com/noguhiro2002/FlintEye/actions/runs/49064499190 built eight installers and both container architectures from f3d1d4e4fa5f6a371b98f2d3110e7f2db0ca821e. QA-RESULTS.json records 28 of 36 lifecycle cases passing all stages and 8 macOS cases requiring first-launch approval. The release-bundle artifact is 16666358788 (sha256:977b25380605da37209cb251b0f0237dd9a248fa965fbbab0df32486a9fa4162)."
     }
   }
 }
