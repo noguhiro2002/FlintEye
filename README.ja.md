@@ -23,9 +23,9 @@ USBカメラやIPカメラの監視、ライブ映像の視聴、録画の検索
 </p>
 <p align="center"><a href="README.md">English</a> · <a href="docs/README.ja.md">Documentation</a> · <a href="https://github.com/noguhiro2002/FlintEye/releases">Downloads</a></p>
 
-[![FlintEyeの紹介動画を見る。ライブ映像、複数カメラの同時表示、イベント録画](images/FlintEye-Overview-EN.gif)](images/FlintEye-Overview-EN.mp4?raw=true)
+https://github.com/user-attachments/assets/c687fa58-1a6c-4bfa-b528-823fe6456967
 
-[**FlintEyeの紹介動画を見る（60秒・英語）**](images/FlintEye-Overview-EN.mp4?raw=true)　複数のカメラを並べて見る方法と、装置のアラーム直前の映像を保存する仕組みを紹介します。
+[**紹介動画をダウンロード（英語・60秒・MP4）**](images/FlintEye-Overview-EN.mp4?raw=true)　複数のカメラを並べて見る方法と、装置のアラーム直前の映像を保存する仕組みを紹介します。
 
 <a id="quick-install"></a>
 ## クイックインストール

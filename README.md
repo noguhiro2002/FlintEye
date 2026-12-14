@@ -21,9 +21,9 @@ Monitor USB and IP cameras, watch live video, and find recordings in your browse
 </p>
 <p align="center"><a href="README.ja.md">日本語</a> · <a href="docs/README.md">Documentation</a> · <a href="https://github.com/noguhiro2002/FlintEye/releases">Downloads</a></p>
 
-[![Watch the FlintEye overview featuring live cameras, Multiview and event recordings](images/FlintEye-Overview-EN.gif)](images/FlintEye-Overview-EN.mp4?raw=true)
+https://github.com/user-attachments/assets/c687fa58-1a6c-4bfa-b528-823fe6456967
 
-[**Watch the 60-second overview**](images/FlintEye-Overview-EN.mp4?raw=true) · See how to monitor multiple cameras and save the footage leading up to an equipment alarm.
+[**Download the 60-second overview (MP4)**](images/FlintEye-Overview-EN.mp4?raw=true) · See how to monitor multiple cameras and save the footage leading up to an equipment alarm.
 
 ## Quick Install
 

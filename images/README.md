@@ -33,7 +33,7 @@ canvas and transparent gaps; add no text, border, shadow or decorative elements.
 
 ## Playback formats
 
-Both READMEs open with a clickable preview, `FlintEye-Overview-EN.gif`, made from excerpts of the supplied 60-second English video, `FlintEye-Overview-EN.mp4`. The preview and the caption link to the original MP4 with audio.
+Both READMEs embed the English overview using a standalone GitHub video attachment URL. Keep the URL in its own paragraph so GitHub renders the player. The MP4 download links point to the same video in this directory.
 
 `getting-started.gif` is the five-step README animation (960 px wide, 8 fps). `getting-started.mp4` is the full-resolution H.264/yuv420p download, with metadata at the start for streaming. `getting-started-1.1.3.webm` is the source for the historical first-run GIF/MP4; `getting-started.webm` remains the earlier original; GitHub's file view does not embed it as a player. Both READMEs use the GIF and link to the MP4 download.
 
