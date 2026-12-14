@@ -33,11 +33,13 @@ canvas and transparent gaps; add no text, border, shadow or decorative elements.
 
 ## Playback formats
 
+Both READMEs open with a clickable preview, `FlintEye-Overview-EN.gif`, made from excerpts of the supplied 60-second English video, `FlintEye-Overview-EN.mp4`. The preview and the caption link to the original MP4 with audio.
+
 `getting-started.gif` is the five-step README animation (960 px wide, 8 fps). `getting-started.mp4` is the full-resolution H.264/yuv420p download, with metadata at the start for streaming. `getting-started-1.1.3.webm` is the source for the historical first-run GIF/MP4; `getting-started.webm` remains the earlier original; GitHub's file view does not embed it as a player. Both READMEs use the GIF and link to the MP4 download.
 
 ## Two-camera workflow and developer demonstrations
 
-`camera-workflow-1.1.3.webm` is the screen-recording source for `camera-workflow.gif` and `camera-workflow.mp4`. The main README animation follows **Live View → Multiview → Recordings**, including live camera switching and actual recording playback. `camera-workflow-live.png`, `camera-workflow-multiview.png` and `camera-workflow-playback.png` show those screens.
+`camera-workflow-1.1.3.webm` is the screen-recording source for `camera-workflow.gif` and `camera-workflow.mp4`. The earlier README animation follows **Live View → Multiview → Recordings**, including live camera switching and actual recording playback. `camera-workflow-live.png`, `camera-workflow-multiview.png` and `camera-workflow-playback.png` show those screens.
 
 `api-webrtc-1.1.3.webm` is the separate developer recording: Swagger's `GET /api/v1/viewer/cameras`, its response, and the returned WebRTC view. `api-webrtc.gif` is its preview and `api-webrtc.mp4` the full-resolution download. `api-webrtc-swagger.png` and `api-webrtc-live.png` are stills.
 

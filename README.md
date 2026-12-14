@@ -21,9 +21,9 @@ Monitor USB and IP cameras, watch live video, and find recordings in your browse
 </p>
 <p align="center"><a href="README.ja.md">日本語</a> · <a href="docs/README.md">Documentation</a> · <a href="https://github.com/noguhiro2002/FlintEye/releases">Downloads</a></p>
 
-![Live View, two-camera Multiview, and recording playback](images/camera-workflow.gif)
+[![Watch the FlintEye overview featuring live cameras, Multiview and event recordings](images/FlintEye-Overview-EN.gif)](images/FlintEye-Overview-EN.mp4?raw=true)
 
-*Two real USB cameras: **Live View → Multiview → Recordings**. Captured on Linux from the 1.1.3 source on 2026-11-15. [Watch/download the MP4](images/camera-workflow.mp4?raw=true).*
+[**Watch the 60-second overview**](images/FlintEye-Overview-EN.mp4?raw=true) · See how to monitor multiple cameras and save the footage leading up to an equipment alarm.
 
 ## Quick Install
 
